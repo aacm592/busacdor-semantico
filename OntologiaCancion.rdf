@@ -102,6 +102,15 @@
     
 
 
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#fechaNacimiento -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#fechaNacimiento">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Persona"/>
+    </owl:ObjectProperty>
+    
+
+
     <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#formaParteDeGira -->
 
     <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#formaParteDeGira">
@@ -128,6 +137,24 @@
         <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
         <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
         <rdfs:range rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cancion"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#nombre -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#nombre">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#paisOrigen -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#paisOrigen">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
     </owl:ObjectProperty>
     
 
@@ -316,8 +343,6 @@
     <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#fechaNacimiento -->
 
     <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#fechaNacimiento">
-        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
-        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Persona"/>
         <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
     </owl:DatatypeProperty>
     
@@ -326,8 +351,6 @@
     <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#nombre -->
 
     <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#nombre">
-        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
-        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
         <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
     </owl:DatatypeProperty>
     
@@ -357,8 +380,6 @@
     <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#paisOrigen -->
 
     <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#paisOrigen">
-        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
-        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
         <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
     </owl:DatatypeProperty>
     
@@ -786,6 +807,39 @@
     ///////////////////////////////////////////////////////////////////////////////////////
      -->
 
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#AstorPiazolla -->
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#AstorPiazolla">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Compositor"/>
+        <untitled-ontology-3:fechaNacimiento rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">1921</untitled-ontology-3:fechaNacimiento>
+        <untitled-ontology-3:nombre>AstorPiazolla</untitled-ontology-3:nombre>
+        <untitled-ontology-3:paisOrigen>Argentina</untitled-ontology-3:paisOrigen>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#CarlosChavez -->
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#CarlosChavez">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Compositor"/>
+        <untitled-ontology-3:fechaNacimiento rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">1899</untitled-ontology-3:fechaNacimiento>
+        <untitled-ontology-3:nombre>CarlosChavez</untitled-ontology-3:nombre>
+        <untitled-ontology-3:paisOrigen>Mexico</untitled-ontology-3:paisOrigen>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#HeitorVillalobos -->
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#HeitorVillalobos">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Compositor"/>
+        <untitled-ontology-3:fechaNacimiento rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">1887</untitled-ontology-3:fechaNacimiento>
+        <untitled-ontology-3:nombre>HeitorVillalobos</untitled-ontology-3:nombre>
+        <untitled-ontology-3:paisOrigen>Brazil</untitled-ontology-3:paisOrigen>
+    </owl:NamedIndividual>
     
 
 
