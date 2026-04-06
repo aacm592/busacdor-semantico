@@ -751,6 +751,12 @@
     
 
 
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Reconocimiento -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Reconocimiento"/>
+    
+
+
     <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#ReproduccionExtendida -->
 
     <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#ReproduccionExtendida">
@@ -859,6 +865,26 @@
         <untitled-ontology-3:BPM rdf:datatype="http://www.w3.org/2001/XMLSchema#int">100</untitled-ontology-3:BPM>
         <untitled-ontology-3:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#float">3.38</untitled-ontology-3:duracion>
         <untitled-ontology-3:tieneNombre>&quot;Hips Dont Lie&quot;</untitled-ontology-3:tieneNombre>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#LuzmilaCarpio -->
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#LuzmilaCarpio">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cantante"/>
+        <untitled-ontology-3:fechaNacimiento rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1949</untitled-ontology-3:fechaNacimiento>
+        <untitled-ontology-3:nombre>LuzmilaCarpio</untitled-ontology-3:nombre>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#OfrendaDeLosPajaros -->
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#OfrendaDeLosPajaros">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cancion"/>
+        <untitled-ontology-3:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">4.30</untitled-ontology-3:duracion>
+        <untitled-ontology-3:tieneNombre>OfrendaDeLosPajaros</untitled-ontology-3:tieneNombre>
     </owl:NamedIndividual>
     
 
