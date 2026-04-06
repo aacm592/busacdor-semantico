@@ -1271,6 +1271,152 @@
         <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Festival"/>
         <untitled-ontology-3:ubicacion>Cordoba, Argentina</untitled-ontology-3:ubicacion>
     </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#RockAndino">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#GeneroMusical"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#FusionLatina">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#GeneroMusical"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#SpotiMusic">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#PlataformasStreaming"/>
+        <untitled-ontology-3:nombre>SpotiMusic</untitled-ontology-3:nombre>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#AndeStream">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#PlataformasStreaming"/>
+        <untitled-ontology-3:nombre>AndeStream</untitled-ontology-3:nombre>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#AndeSonoro">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Banda"/>
+        <untitled-ontology-3:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#CaminoDeSal"/>
+        <untitled-ontology-3:tieneAlbum rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#EcosDeAltura"/>
+        <untitled-ontology-3:nombre>Ande Sonoro</untitled-ontology-3:nombre>
+        <untitled-ontology-3:paisOrigen>Bolivia</untitled-ontology-3:paisOrigen>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#RutaSur">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Banda"/>
+        <untitled-ontology-3:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#NocheEnLaCiudad"/>
+        <untitled-ontology-3:tieneAlbum rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#CiudadSinReloj"/>
+        <untitled-ontology-3:nombre>Ruta Sur</untitled-ontology-3:nombre>
+        <untitled-ontology-3:paisOrigen>Argentina</untitled-ontology-3:paisOrigen>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#EcoUrbano">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Banda"/>
+        <untitled-ontology-3:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#VuelveAlSur"/>
+        <untitled-ontology-3:tieneAlbum rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#HorizonteElectrico"/>
+        <untitled-ontology-3:nombre>Eco Urbano</untitled-ontology-3:nombre>
+        <untitled-ontology-3:paisOrigen>Chile</untitled-ontology-3:paisOrigen>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#VientoRojo">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Banda"/>
+        <untitled-ontology-3:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#FuegoYLluvia"/>
+        <untitled-ontology-3:tieneAlbum rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#LatidosDelViento"/>
+        <untitled-ontology-3:nombre>Viento Rojo</untitled-ontology-3:nombre>
+        <untitled-ontology-3:paisOrigen>Peru</untitled-ontology-3:paisOrigen>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#AlmaQuispe">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cantante"/>
+        <untitled-ontology-3:perteneceAGrupo rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#AndeSonoro"/>
+        <untitled-ontology-3:nombre>Alma Quispe</untitled-ontology-3:nombre>
+        <untitled-ontology-3:paisOrigen>Bolivia</untitled-ontology-3:paisOrigen>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#DiegoLunares">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cantante"/>
+        <untitled-ontology-3:perteneceAGrupo rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#RutaSur"/>
+        <untitled-ontology-3:nombre>Diego Lunares</untitled-ontology-3:nombre>
+        <untitled-ontology-3:paisOrigen>Argentina</untitled-ontology-3:paisOrigen>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#CarlaMendez">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cantante"/>
+        <untitled-ontology-3:perteneceAGrupo rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#EcoUrbano"/>
+        <untitled-ontology-3:nombre>Carla Mendez</untitled-ontology-3:nombre>
+        <untitled-ontology-3:paisOrigen>Chile</untitled-ontology-3:paisOrigen>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#BrunoRoca">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cantante"/>
+        <untitled-ontology-3:perteneceAGrupo rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#VientoRojo"/>
+        <untitled-ontology-3:nombre>Bruno Roca</untitled-ontology-3:nombre>
+        <untitled-ontology-3:paisOrigen>Peru</untitled-ontology-3:paisOrigen>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#CaminoDeSal">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cancion"/>
+        <untitled-ontology-3:perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#RockAndino"/>
+        <untitled-ontology-3:disponibleEn rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#SpotiMusic"/>
+        <untitled-ontology-3:tieneNombre>Camino de Sal</untitled-ontology-3:tieneNombre>
+        <untitled-ontology-3:BPM rdf:datatype="http://www.w3.org/2001/XMLSchema#int">96</untitled-ontology-3:BPM>
+        <untitled-ontology-3:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#float">4.10</untitled-ontology-3:duracion>
+        <untitled-ontology-3:popularidad rdf:datatype="http://www.w3.org/2001/XMLSchema#int">78</untitled-ontology-3:popularidad>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#NocheEnLaCiudad">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cancion"/>
+        <untitled-ontology-3:perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#FusionLatina"/>
+        <untitled-ontology-3:disponibleEn rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#AndeStream"/>
+        <untitled-ontology-3:tieneNombre>Noche en la Ciudad</untitled-ontology-3:tieneNombre>
+        <untitled-ontology-3:BPM rdf:datatype="http://www.w3.org/2001/XMLSchema#int">110</untitled-ontology-3:BPM>
+        <untitled-ontology-3:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#float">3.85</untitled-ontology-3:duracion>
+        <untitled-ontology-3:popularidad rdf:datatype="http://www.w3.org/2001/XMLSchema#int">82</untitled-ontology-3:popularidad>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#VuelveAlSur">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cancion"/>
+        <untitled-ontology-3:perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#RockAndino"/>
+        <untitled-ontology-3:disponibleEn rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#SpotiMusic"/>
+        <untitled-ontology-3:tieneNombre>Vuelve al Sur</untitled-ontology-3:tieneNombre>
+        <untitled-ontology-3:BPM rdf:datatype="http://www.w3.org/2001/XMLSchema#int">102</untitled-ontology-3:BPM>
+        <untitled-ontology-3:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#float">4.32</untitled-ontology-3:duracion>
+        <untitled-ontology-3:popularidad rdf:datatype="http://www.w3.org/2001/XMLSchema#int">75</untitled-ontology-3:popularidad>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#FuegoYLluvia">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cancion"/>
+        <untitled-ontology-3:perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#FusionLatina"/>
+        <untitled-ontology-3:disponibleEn rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#AndeStream"/>
+        <untitled-ontology-3:tieneNombre>Fuego y Lluvia</untitled-ontology-3:tieneNombre>
+        <untitled-ontology-3:BPM rdf:datatype="http://www.w3.org/2001/XMLSchema#int">118</untitled-ontology-3:BPM>
+        <untitled-ontology-3:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#float">3.67</untitled-ontology-3:duracion>
+        <untitled-ontology-3:popularidad rdf:datatype="http://www.w3.org/2001/XMLSchema#int">80</untitled-ontology-3:popularidad>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#EcosDeAltura">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Album"/>
+        <untitled-ontology-3:contieneCancion rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#CaminoDeSal"/>
+        <untitled-ontology-3:añoLanzamiento rdf:datatype="http://www.w3.org/2001/XMLSchema#int">2021</untitled-ontology-3:añoLanzamiento>
+        <untitled-ontology-3:numeroCanciones rdf:datatype="http://www.w3.org/2001/XMLSchema#int">10</untitled-ontology-3:numeroCanciones>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#CiudadSinReloj">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Album"/>
+        <untitled-ontology-3:contieneCancion rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#NocheEnLaCiudad"/>
+        <untitled-ontology-3:añoLanzamiento rdf:datatype="http://www.w3.org/2001/XMLSchema#int">2020</untitled-ontology-3:añoLanzamiento>
+        <untitled-ontology-3:numeroCanciones rdf:datatype="http://www.w3.org/2001/XMLSchema#int">9</untitled-ontology-3:numeroCanciones>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#HorizonteElectrico">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Album"/>
+        <untitled-ontology-3:contieneCancion rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#VuelveAlSur"/>
+        <untitled-ontology-3:añoLanzamiento rdf:datatype="http://www.w3.org/2001/XMLSchema#int">2022</untitled-ontology-3:añoLanzamiento>
+        <untitled-ontology-3:numeroCanciones rdf:datatype="http://www.w3.org/2001/XMLSchema#int">11</untitled-ontology-3:numeroCanciones>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#LatidosDelViento">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Album"/>
+        <untitled-ontology-3:contieneCancion rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#FuegoYLluvia"/>
+        <untitled-ontology-3:añoLanzamiento rdf:datatype="http://www.w3.org/2001/XMLSchema#int">2023</untitled-ontology-3:añoLanzamiento>
+        <untitled-ontology-3:numeroCanciones rdf:datatype="http://www.w3.org/2001/XMLSchema#int">8</untitled-ontology-3:numeroCanciones>
+    </owl:NamedIndividual>
 </rdf:RDF>
 
 
