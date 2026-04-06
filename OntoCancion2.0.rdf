@@ -194,6 +194,46 @@
         <rdfs:range rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Agente"/>
     </owl:ObjectProperty>
 
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#colaboraCon">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Agente"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Agente"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#perteneceAProductora">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Agente"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Productora"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#perteneceAGrupo">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Artista"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GrupoMusical"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#tieneIntegrante">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GrupoMusical"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Artista"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#formaParteDeGira">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Concierto"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GiraMusical"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#tieneCancionEnSetlist">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Concierto"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#usaElementoCultural">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Agente"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ElementoCultural"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#asociadoAElementoCultural">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GeneroMusical"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ElementoCultural"/>
+    </owl:ObjectProperty>
+
     <!-- Datatype properties / slots -->
 
     <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#nombre">
@@ -208,6 +248,26 @@
     <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#edad">
         <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Agente"/>
         <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#paisOrigen">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Agente"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#popularidad">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Agente"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#numeroHits">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Agente"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#vestimentaPrincipal">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Agente"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
     </owl:DatatypeProperty>
 
     <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#rolArtista">
@@ -254,6 +314,11 @@
         <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
     </owl:DatatypeProperty>
 
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#cantidadPublico">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#EventoMusical"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+
     <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#lugar">
         <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#EventoMusical"/>
         <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
@@ -295,6 +360,11 @@
     </owl:DatatypeProperty>
 
     <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#epoca">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GeneroMusical"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#vestimentaComun">
         <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GeneroMusical"/>
         <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
     </owl:DatatypeProperty>
@@ -380,6 +450,11 @@
         <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
     </owl:DatatypeProperty>
 
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#anioLanzamiento">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Album"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+
     <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#resultado">
         <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Reconocimiento"/>
         <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
@@ -424,10 +499,19 @@
         <mus:nombre>Shakira</mus:nombre>
         <mus:sexo>Femenino</mus:sexo>
         <mus:edad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">48</mus:edad>
+        <mus:paisOrigen>Colombia</mus:paisOrigen>
+        <mus:popularidad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">98</mus:popularidad>
+        <mus:numeroHits rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">21</mus:numeroHits>
+        <mus:vestimentaPrincipal>Vestuario escenico pop con detalles latinos</mus:vestimentaPrincipal>
         <mus:rolArtista>Cantante</mus:rolArtista>
         <mus:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#HipsDontLie"/>
         <mus:tieneAlbum rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#OralFixationVol2"/>
         <mus:participaEnEvento rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#FestivalAndino"/>
+        <mus:participaEnEvento rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ConciertoShakiraMetLife"/>
+        <mus:colaboraCon rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#CarlosVives"/>
+        <mus:colaboraCon rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#BadBunny"/>
+        <mus:colaboraCon rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#KarolG"/>
+        <mus:perteneceAProductora rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#EpicRecords"/>
     </owl:NamedIndividual>
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#LuzmilaCarpio">
@@ -435,9 +519,14 @@
         <mus:nombre>Luzmila Carpio</mus:nombre>
         <mus:sexo>Femenino</mus:sexo>
         <mus:edad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">76</mus:edad>
+        <mus:paisOrigen>Bolivia</mus:paisOrigen>
+        <mus:popularidad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">82</mus:popularidad>
+        <mus:numeroHits rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">8</mus:numeroHits>
+        <mus:vestimentaPrincipal>Pollera tradicional andina</mus:vestimentaPrincipal>
         <mus:rolArtista>Cantante</mus:rolArtista>
         <mus:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#OfrendaDeLosPajaros"/>
         <mus:participaEnEvento rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#FestivalAndino"/>
+        <mus:usaElementoCultural rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Caporales"/>
     </owl:NamedIndividual>
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#AstorPiazzolla">
@@ -445,6 +534,10 @@
         <mus:nombre>Astor Piazzolla</mus:nombre>
         <mus:sexo>Masculino</mus:sexo>
         <mus:edad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">100</mus:edad>
+        <mus:paisOrigen>Argentina</mus:paisOrigen>
+        <mus:popularidad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">88</mus:popularidad>
+        <mus:numeroHits rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">11</mus:numeroHits>
+        <mus:vestimentaPrincipal>Traje formal de concierto</mus:vestimentaPrincipal>
         <mus:rolArtista>Compositor</mus:rolArtista>
     </owl:NamedIndividual>
 
@@ -475,6 +568,7 @@
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#OralFixationVol2">
         <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Album"/>
         <mus:titulo>Oral Fixation Vol. 2</mus:titulo>
+        <mus:anioLanzamiento rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2005</mus:anioLanzamiento>
         <mus:numeroCanciones rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">12</mus:numeroCanciones>
         <mus:agenteAlbum>Shakira</mus:agenteAlbum>
         <mus:agente>Shakira</mus:agente>
@@ -494,6 +588,7 @@
         <mus:ritmo>Pegajoso y comercial</mus:ritmo>
         <mus:descripcion>Genero musical popular de amplia difusion.</mus:descripcion>
         <mus:epoca>Siglo XX y XXI</mus:epoca>
+        <mus:vestimentaComun>Vestuario urbano y escenico contemporaneo</mus:vestimentaComun>
     </owl:NamedIndividual>
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#FolkloreAndino">
@@ -503,6 +598,10 @@
         <mus:ritmoDescripcion>Uso de charango, zampoña y ritmos tradicionales</mus:ritmoDescripcion>
         <mus:descripcion>Genero tradicional asociado a expresiones culturales andinas.</mus:descripcion>
         <mus:epoca>Tradicional y contemporanea</mus:epoca>
+        <mus:ritmo>Tradicional con percusion festiva</mus:ritmo>
+        <mus:vestimentaComun>Polleras, monteras y trajes bordados andinos</mus:vestimentaComun>
+        <mus:asociadoAElementoCultural rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Caporales"/>
+        <mus:asociadoAElementoCultural rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Diablada"/>
     </owl:NamedIndividual>
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Caporales">
@@ -521,9 +620,15 @@
         <mus:cantidadMiembros rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">5</mus:cantidadMiembros>
         <mus:fechaFundacionGrupo rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1965</mus:fechaFundacionGrupo>
         <mus:fechaFundacion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1965</mus:fechaFundacion>
+        <mus:paisOrigen>Bolivia</mus:paisOrigen>
+        <mus:popularidad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">93</mus:popularidad>
+        <mus:numeroHits rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">15</mus:numeroHits>
+        <mus:vestimentaPrincipal>Ponchos andinos y bordados folkloricos</mus:vestimentaPrincipal>
         <mus:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#LlorandoSeFue"/>
         <mus:tieneAlbum rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#SolDeLosAndes"/>
         <mus:participaEnEvento rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ConciertoFolkloricoLaPaz"/>
+        <mus:perteneceAProductora rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#SelloAndinoProductions"/>
+        <mus:usaElementoCultural rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Caporales"/>
     </owl:NamedIndividual>
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#LlorandoSeFue">
@@ -542,6 +647,7 @@
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#SolDeLosAndes">
         <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Album"/>
         <mus:titulo>Sol de los Andes</mus:titulo>
+        <mus:anioLanzamiento rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1984</mus:anioLanzamiento>
         <mus:numeroCanciones rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">10</mus:numeroCanciones>
         <mus:agenteAlbum>Los Kjarkas</mus:agenteAlbum>
         <mus:agente>Los Kjarkas</mus:agente>
@@ -639,9 +745,10 @@
         <mus:nombre>Rock Latino</mus:nombre>
         <mus:origen>America Latina</mus:origen>
         <mus:ritmoDescripcion>Rock con identidad hispanoamericana</mus:ritmoDescripcion>
-        <mus:ritmo>Rock en espanol</mus:ritmo>
+        <mus:ritmo>Acelerado y energico</mus:ritmo>
         <mus:descripcion>Genero de rock desarrollado en paises hispanohablantes de America.</mus:descripcion>
         <mus:epoca>Siglo XX y XXI</mus:epoca>
+        <mus:vestimentaComun>Cuero, denim y estetica de escenario rock</mus:vestimentaComun>
     </owl:NamedIndividual>
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Salsa">
@@ -725,6 +832,7 @@
         <mus:duracionEvento rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">240</mus:duracionEvento>
         <mus:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">240</mus:duracion>
         <mus:lugar>Ciudad de Mexico</mus:lugar>
+        <mus:cantidadPublico rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">75000</mus:cantidadPublico>
         <mus:cantidadDeArtistas rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">12</mus:cantidadDeArtistas>
         <mus:gira>No</mus:gira>
         <mus:listaDeCanciones>De Musica Ligera, Me Enamora</mus:listaDeCanciones>
@@ -737,6 +845,7 @@
         <mus:duracionEvento rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">200</mus:duracionEvento>
         <mus:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">200</mus:duracion>
         <mus:lugar>Nueva York</mus:lugar>
+        <mus:cantidadPublico rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">18000</mus:cantidadPublico>
         <mus:cantidadDeArtistas rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">6</mus:cantidadDeArtistas>
         <mus:gira>Tour Americas</mus:gira>
         <mus:listaDeCanciones>La Vida es un Carnaval, Tití Me Preguntó</mus:listaDeCanciones>
@@ -748,9 +857,15 @@
         <mus:nombre>Carlos Vives</mus:nombre>
         <mus:sexo>Masculino</mus:sexo>
         <mus:edad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">64</mus:edad>
+        <mus:paisOrigen>Colombia</mus:paisOrigen>
+        <mus:popularidad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">92</mus:popularidad>
+        <mus:numeroHits rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">17</mus:numeroHits>
+        <mus:vestimentaPrincipal>Sombrero vueltiao y atuendo caribeno</mus:vestimentaPrincipal>
         <mus:rolArtista>Cantante</mus:rolArtista>
         <mus:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#LaBicicleta"/>
         <mus:participaEnEvento rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ViveLatino"/>
+        <mus:colaboraCon rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Shakira"/>
+        <mus:perteneceAProductora rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#UniversalMusicLatino"/>
     </owl:NamedIndividual>
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Juanes">
@@ -758,10 +873,15 @@
         <mus:nombre>Juanes</mus:nombre>
         <mus:sexo>Masculino</mus:sexo>
         <mus:edad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">53</mus:edad>
+        <mus:paisOrigen>Colombia</mus:paisOrigen>
+        <mus:popularidad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">91</mus:popularidad>
+        <mus:numeroHits rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">14</mus:numeroHits>
+        <mus:vestimentaPrincipal>Chaqueta de cuero rock pop</mus:vestimentaPrincipal>
         <mus:rolArtista>Cantante</mus:rolArtista>
         <mus:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#MeEnamora"/>
         <mus:tieneAlbum rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#LaVidaEsUnRatico"/>
         <mus:participaEnEvento rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ViveLatino"/>
+        <mus:perteneceAProductora rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#UniversalMusicLatino"/>
     </owl:NamedIndividual>
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Selena">
@@ -807,10 +927,16 @@
         <mus:nombre>Bad Bunny</mus:nombre>
         <mus:sexo>Masculino</mus:sexo>
         <mus:edad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">31</mus:edad>
+        <mus:paisOrigen>Puerto Rico</mus:paisOrigen>
+        <mus:popularidad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">97</mus:popularidad>
+        <mus:numeroHits rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">20</mus:numeroHits>
+        <mus:vestimentaPrincipal>Streetwear de alto impacto visual</mus:vestimentaPrincipal>
         <mus:rolArtista>Cantante</mus:rolArtista>
         <mus:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#TitiMePregunto"/>
         <mus:tieneAlbum rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#UnVeranoSinTi"/>
         <mus:participaEnEvento rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#NocheLatinaNY"/>
+        <mus:colaboraCon rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Shakira"/>
+        <mus:perteneceAProductora rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RimasEntertainment"/>
     </owl:NamedIndividual>
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#SodaStereo">
@@ -820,9 +946,15 @@
         <mus:cantidadMiembros rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</mus:cantidadMiembros>
         <mus:fechaFundacionGrupo rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1982</mus:fechaFundacionGrupo>
         <mus:fechaFundacion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1982</mus:fechaFundacion>
+        <mus:paisOrigen>Argentina</mus:paisOrigen>
+        <mus:popularidad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">96</mus:popularidad>
+        <mus:numeroHits rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">18</mus:numeroHits>
+        <mus:vestimentaPrincipal>Estetica rock con cuero y tonos oscuros</mus:vestimentaPrincipal>
         <mus:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#DeMusicaLigera"/>
         <mus:tieneAlbum rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#CancionAnimal"/>
         <mus:participaEnEvento rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ViveLatino"/>
+        <mus:participaEnEvento rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ConciertoSodaMonumental"/>
+        <mus:perteneceAProductora rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RockSurProductions"/>
     </owl:NamedIndividual>
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#LaBicicleta">
@@ -946,6 +1078,7 @@
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#LaVidaEsUnRatico">
         <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Album"/>
         <mus:titulo>La Vida es un Ratico</mus:titulo>
+        <mus:anioLanzamiento rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2007</mus:anioLanzamiento>
         <mus:numeroCanciones rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">13</mus:numeroCanciones>
         <mus:agenteAlbum>Juanes</mus:agenteAlbum>
         <mus:agente>Juanes</mus:agente>
@@ -973,6 +1106,7 @@
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#CancionAnimal">
         <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Album"/>
         <mus:titulo>Cancion Animal</mus:titulo>
+        <mus:anioLanzamiento rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1990</mus:anioLanzamiento>
         <mus:numeroCanciones rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">10</mus:numeroCanciones>
         <mus:agenteAlbum>Soda Stereo</mus:agenteAlbum>
         <mus:agente>Soda Stereo</mus:agente>
@@ -987,6 +1121,7 @@
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#UnVeranoSinTi">
         <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Album"/>
         <mus:titulo>Un Verano Sin Ti</mus:titulo>
+        <mus:anioLanzamiento rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2022</mus:anioLanzamiento>
         <mus:numeroCanciones rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">23</mus:numeroCanciones>
         <mus:agenteAlbum>Bad Bunny</mus:agenteAlbum>
         <mus:agente>Bad Bunny</mus:agente>
@@ -1019,6 +1154,7 @@
         <mus:ritmo>Steady and narrative</mus:ritmo>
         <mus:descripcion>North American genre rooted in folk and rural traditions.</mus:descripcion>
         <mus:epoca>20th and 21st century</mus:epoca>
+        <mus:vestimentaComun>Sombrero vaquero, botas y denim</mus:vestimentaComun>
     </owl:NamedIndividual>
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#TaylorSwift">
@@ -1026,10 +1162,15 @@
         <mus:nombre>Taylor Swift</mus:nombre>
         <mus:sexo>Femenino</mus:sexo>
         <mus:edad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">36</mus:edad>
+        <mus:paisOrigen>Estados Unidos</mus:paisOrigen>
+        <mus:popularidad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">99</mus:popularidad>
+        <mus:numeroHits rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">25</mus:numeroHits>
+        <mus:vestimentaPrincipal>Looks pop y country de gira</mus:vestimentaPrincipal>
         <mus:rolArtista>Cantante</mus:rolArtista>
         <mus:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ShakeItOff"/>
         <mus:tieneAlbum rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Album1989"/>
         <mus:participaEnEvento rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#NorthAmericaMusicFest"/>
+        <mus:perteneceAProductora rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#BigMachineRecords"/>
     </owl:NamedIndividual>
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#TheWeeknd">
@@ -1037,10 +1178,15 @@
         <mus:nombre>The Weeknd</mus:nombre>
         <mus:sexo>Masculino</mus:sexo>
         <mus:edad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">36</mus:edad>
+        <mus:paisOrigen>Canada</mus:paisOrigen>
+        <mus:popularidad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">98</mus:popularidad>
+        <mus:numeroHits rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">19</mus:numeroHits>
+        <mus:vestimentaPrincipal>Estetica nocturna de pop electronico</mus:vestimentaPrincipal>
         <mus:rolArtista>Cantante</mus:rolArtista>
         <mus:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#BlindingLights"/>
         <mus:tieneAlbum rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#AfterHoursAlbum"/>
         <mus:participaEnEvento rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#NorthAmericaMusicFest"/>
+        <mus:perteneceAProductora rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#XORecords"/>
     </owl:NamedIndividual>
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#BruceSpringsteen">
@@ -1059,9 +1205,14 @@
         <mus:cantidadMiembros rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4</mus:cantidadMiembros>
         <mus:fechaFundacionGrupo rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2008</mus:fechaFundacionGrupo>
         <mus:fechaFundacion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2008</mus:fechaFundacion>
+        <mus:paisOrigen>Estados Unidos</mus:paisOrigen>
+        <mus:popularidad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">94</mus:popularidad>
+        <mus:numeroHits rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">12</mus:numeroHits>
+        <mus:vestimentaPrincipal>Ropa rock casual de escenario</mus:vestimentaPrincipal>
         <mus:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Radioactive"/>
         <mus:tieneAlbum rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#EvolveAlbum"/>
         <mus:participaEnEvento rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#NorthAmericaMusicFest"/>
+        <mus:perteneceAProductora rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#InterscopeRecords"/>
     </owl:NamedIndividual>
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ShakeItOff">
@@ -1132,6 +1283,7 @@
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Album1989">
         <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Album"/>
         <mus:titulo>1989</mus:titulo>
+        <mus:anioLanzamiento rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2014</mus:anioLanzamiento>
         <mus:numeroCanciones rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">13</mus:numeroCanciones>
         <mus:agenteAlbum>Taylor Swift</mus:agenteAlbum>
         <mus:agente>Taylor Swift</mus:agente>
@@ -1145,6 +1297,7 @@
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#AfterHoursAlbum">
         <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Album"/>
         <mus:titulo>After Hours</mus:titulo>
+        <mus:anioLanzamiento rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2020</mus:anioLanzamiento>
         <mus:numeroCanciones rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">14</mus:numeroCanciones>
         <mus:agenteAlbum>The Weeknd</mus:agenteAlbum>
         <mus:agente>The Weeknd</mus:agente>
@@ -1158,6 +1311,7 @@
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#EvolveAlbum">
         <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Album"/>
         <mus:titulo>Evolve</mus:titulo>
+        <mus:anioLanzamiento rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2017</mus:anioLanzamiento>
         <mus:numeroCanciones rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">12</mus:numeroCanciones>
         <mus:agenteAlbum>Imagine Dragons</mus:agenteAlbum>
         <mus:agente>Imagine Dragons</mus:agente>
@@ -1183,6 +1337,7 @@
         <mus:duracionEvento rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">300</mus:duracionEvento>
         <mus:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">300</mus:duracion>
         <mus:lugar>Toronto</mus:lugar>
+        <mus:cantidadPublico rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">62000</mus:cantidadPublico>
         <mus:cantidadDeArtistas rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">10</mus:cantidadDeArtistas>
         <mus:gira>No</mus:gira>
         <mus:listaDeCanciones>Shake It Off, Blinding Lights, Radioactive</mus:listaDeCanciones>
@@ -1200,6 +1355,659 @@
         <mus:artistaRelacionado>The Weeknd</mus:artistaRelacionado>
         <mus:reconoceObra rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#BlindingLights"/>
         <mus:reconoceArtista rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#TheWeeknd"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Diablada">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ElementoCultural"/>
+        <mus:nombre>Diablada</mus:nombre>
+        <mus:coreografia>Danza teatral de avance ceremonial y saltos marcados</mus:coreografia>
+        <mus:danza>Danza folklorica altiplanica</mus:danza>
+        <mus:origenGeografico>Bolivia</mus:origenGeografico>
+        <mus:vestimentaFolclorica>Mascara de diablo, capa bordada, botas y traje con pedreria</mus:vestimentaFolclorica>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Jazz">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GeneroMusical"/>
+        <mus:nombre>Jazz</mus:nombre>
+        <mus:origen>New Orleans, Estados Unidos</mus:origen>
+        <mus:ritmoDescripcion>Improvisacion, swing y sincopa</mus:ritmoDescripcion>
+        <mus:ritmo>Sincopado y flexible</mus:ritmo>
+        <mus:descripcion>Genero nacido de tradiciones afroamericanas y la improvisacion instrumental.</mus:descripcion>
+        <mus:epoca>Decada de 1910</mus:epoca>
+        <mus:vestimentaComun>Trajes elegantes y estetica de club nocturno</mus:vestimentaComun>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RockAndRoll">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GeneroMusical"/>
+        <mus:nombre>Rock and Roll</mus:nombre>
+        <mus:origen>Estados Unidos</mus:origen>
+        <mus:ritmoDescripcion>Compas marcado de guitarra electrica y bateria energica</mus:ritmoDescripcion>
+        <mus:ritmo>Acelerado y explosivo</mus:ritmo>
+        <mus:descripcion>Genero fundacional del rock popularizado en Norteamerica durante los anos cincuenta.</mus:descripcion>
+        <mus:epoca>Decada de 1950</mus:epoca>
+        <mus:vestimentaComun>Chaquetas de cuero, jeans y botas</mus:vestimentaComun>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RockProgresivo">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GeneroMusical"/>
+        <mus:nombre>Rock Progresivo</mus:nombre>
+        <mus:origen>Estados Unidos, Reino Unido y America Latina</mus:origen>
+        <mus:ritmoDescripcion>Cambios de compas, pasajes extensos y armonias complejas</mus:ritmoDescripcion>
+        <mus:ritmo>Complejo y virtuoso</mus:ritmo>
+        <mus:descripcion>Subgenero de rock orientado a estructuras largas, tecnicas y conceptuales.</mus:descripcion>
+        <mus:epoca>Decada de 1970</mus:epoca>
+        <mus:vestimentaComun>Vestuario artistico y escenico de rock conceptual</mus:vestimentaComun>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Sinfonico">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GeneroMusical"/>
+        <mus:nombre>Sinfonico</mus:nombre>
+        <mus:origen>Europa y America</mus:origen>
+        <mus:ritmoDescripcion>Desarrollo orquestal amplio con secciones dinamicas</mus:ritmoDescripcion>
+        <mus:ritmo>Amplio y estructurado</mus:ritmo>
+        <mus:descripcion>Musica de escritura orquestal y desarrollo formal extenso.</mus:descripcion>
+        <mus:epoca>Decada de 1800 y continuacion contemporanea</mus:epoca>
+        <mus:vestimentaComun>Frac, trajes formales y vestuario de gala</mus:vestimentaComun>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#SelloAndinoProductions">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Productora"/>
+        <mus:nombre>Sello Andino Productions</mus:nombre>
+        <mus:tipo>Productora</mus:tipo>
+        <mus:descripcion>Productora dedicada al folklore andino.</mus:descripcion>
+        <mus:pais>Bolivia</mus:pais>
+        <mus:anioFundacion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1978</mus:anioFundacion>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RockSurProductions">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Productora"/>
+        <mus:nombre>Rock Sur Productions</mus:nombre>
+        <mus:tipo>Productora</mus:tipo>
+        <mus:descripcion>Productora especializada en rock latinoamericano.</mus:descripcion>
+        <mus:pais>Argentina</mus:pais>
+        <mus:anioFundacion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1985</mus:anioFundacion>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#BigMachineRecords">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Productora"/>
+        <mus:nombre>Big Machine Records</mus:nombre>
+        <mus:tipo>Productora</mus:tipo>
+        <mus:descripcion>Productora y sello asociado a catalogos de pop y country.</mus:descripcion>
+        <mus:pais>Estados Unidos</mus:pais>
+        <mus:anioFundacion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2005</mus:anioFundacion>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#XORecords">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Productora"/>
+        <mus:nombre>XO Records</mus:nombre>
+        <mus:tipo>Productora</mus:tipo>
+        <mus:descripcion>Productora orientada a pop contemporaneo y R&amp;B.</mus:descripcion>
+        <mus:pais>Canada</mus:pais>
+        <mus:anioFundacion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2011</mus:anioFundacion>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#InterscopeRecords">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Productora"/>
+        <mus:nombre>Interscope Records</mus:nombre>
+        <mus:tipo>Productora</mus:tipo>
+        <mus:descripcion>Productora enfocada en pop, rock y musica urbana.</mus:descripcion>
+        <mus:pais>Estados Unidos</mus:pais>
+        <mus:anioFundacion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1990</mus:anioFundacion>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#BlueNoteProductions">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Productora"/>
+        <mus:nombre>Blue Note Productions</mus:nombre>
+        <mus:tipo>Productora</mus:tipo>
+        <mus:descripcion>Productora dedicada a catalogos de jazz y rock clasico.</mus:descripcion>
+        <mus:pais>Estados Unidos</mus:pais>
+        <mus:anioFundacion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1939</mus:anioFundacion>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ProgLatamStudios">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Productora"/>
+        <mus:nombre>Prog Latam Studios</mus:nombre>
+        <mus:tipo>Productora</mus:tipo>
+        <mus:descripcion>Productora orientada a rock progresivo de America Latina.</mus:descripcion>
+        <mus:pais>Argentina</mus:pais>
+        <mus:anioFundacion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1977</mus:anioFundacion>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#SinfonicaLatinaProductions">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Productora"/>
+        <mus:nombre>Sinfonica Latina Productions</mus:nombre>
+        <mus:tipo>Productora</mus:tipo>
+        <mus:descripcion>Productora especializada en grabaciones sinfonicas americanas.</mus:descripcion>
+        <mus:pais>Mexico</mus:pais>
+        <mus:anioFundacion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1998</mus:anioFundacion>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#KarolG">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Artista"/>
+        <mus:nombre>Karol G</mus:nombre>
+        <mus:sexo>Femenino</mus:sexo>
+        <mus:edad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">34</mus:edad>
+        <mus:paisOrigen>Colombia</mus:paisOrigen>
+        <mus:popularidad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">95</mus:popularidad>
+        <mus:numeroHits rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">16</mus:numeroHits>
+        <mus:vestimentaPrincipal>Moda urbana de escenario</mus:vestimentaPrincipal>
+        <mus:rolArtista>Cantante</mus:rolArtista>
+        <mus:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#TQG"/>
+        <mus:colaboraCon rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Shakira"/>
+        <mus:perteneceAProductora rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#UniversalMusicLatino"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ChuckBerry">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Artista"/>
+        <mus:nombre>Chuck Berry</mus:nombre>
+        <mus:sexo>Masculino</mus:sexo>
+        <mus:edad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">90</mus:edad>
+        <mus:paisOrigen>Estados Unidos</mus:paisOrigen>
+        <mus:popularidad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">94</mus:popularidad>
+        <mus:numeroHits rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">13</mus:numeroHits>
+        <mus:vestimentaPrincipal>Traje brillante y guitarra de escenario</mus:vestimentaPrincipal>
+        <mus:rolArtista>Compositor</mus:rolArtista>
+        <mus:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#JohnnyBGoode"/>
+        <mus:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RollOverBeethoven"/>
+        <mus:crea rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#JohnnyBGoode"/>
+        <mus:crea rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RollOverBeethoven"/>
+        <mus:tieneAlbum rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ChuckBerryGold"/>
+        <mus:perteneceAProductora rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#BlueNoteProductions"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GustavoCerati">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Artista"/>
+        <mus:nombre>Gustavo Cerati</mus:nombre>
+        <mus:sexo>Masculino</mus:sexo>
+        <mus:edad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">55</mus:edad>
+        <mus:paisOrigen>Argentina</mus:paisOrigen>
+        <mus:popularidad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">93</mus:popularidad>
+        <mus:numeroHits rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">15</mus:numeroHits>
+        <mus:vestimentaPrincipal>Estetica sobria de rock y chaquetas oscuras</mus:vestimentaPrincipal>
+        <mus:rolArtista>Compositor</mus:rolArtista>
+        <mus:crea rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#DeMusicaLigera"/>
+        <mus:crea rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#PersianaAmericana"/>
+        <mus:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#PersianaAmericana"/>
+        <mus:perteneceAGrupo rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#SodaStereo"/>
+        <mus:perteneceAProductora rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RockSurProductions"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#CharlyGarcia">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Artista"/>
+        <mus:nombre>Charly Garcia</mus:nombre>
+        <mus:sexo>Masculino</mus:sexo>
+        <mus:edad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">73</mus:edad>
+        <mus:paisOrigen>Argentina</mus:paisOrigen>
+        <mus:popularidad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">92</mus:popularidad>
+        <mus:numeroHits rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">16</mus:numeroHits>
+        <mus:vestimentaPrincipal>Ropa de rock argentino y accesorios escenicos</mus:vestimentaPrincipal>
+        <mus:rolArtista>Compositor</mus:rolArtista>
+        <mus:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Seminare"/>
+        <mus:crea rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Seminare"/>
+        <mus:crea rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#CancionParaMiMuerte"/>
+        <mus:perteneceAGrupo rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#SeruGiran"/>
+        <mus:perteneceAProductora rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ProgLatamStudios"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#PedroAznar">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Artista"/>
+        <mus:nombre>Pedro Aznar</mus:nombre>
+        <mus:sexo>Masculino</mus:sexo>
+        <mus:edad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">66</mus:edad>
+        <mus:paisOrigen>Argentina</mus:paisOrigen>
+        <mus:popularidad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">86</mus:popularidad>
+        <mus:numeroHits rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">9</mus:numeroHits>
+        <mus:vestimentaPrincipal>Vestuario rock fusion</mus:vestimentaPrincipal>
+        <mus:rolArtista>Compositor</mus:rolArtista>
+        <mus:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RasgunaLasPiedras"/>
+        <mus:crea rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RasgunaLasPiedras"/>
+        <mus:perteneceAGrupo rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#SeruGiran"/>
+        <mus:perteneceAProductora rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ProgLatamStudios"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#DavidLebon">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Artista"/>
+        <mus:nombre>David Lebon</mus:nombre>
+        <mus:sexo>Masculino</mus:sexo>
+        <mus:edad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">73</mus:edad>
+        <mus:paisOrigen>Argentina</mus:paisOrigen>
+        <mus:popularidad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">84</mus:popularidad>
+        <mus:numeroHits rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">8</mus:numeroHits>
+        <mus:vestimentaPrincipal>Look clasico de rock de estadio</mus:vestimentaPrincipal>
+        <mus:rolArtista>Compositor</mus:rolArtista>
+        <mus:crea rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#PeperinaTema"/>
+        <mus:perteneceAGrupo rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#SeruGiran"/>
+        <mus:perteneceAProductora rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ProgLatamStudios"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ArturoMarquez">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Artista"/>
+        <mus:nombre>Arturo Marquez</mus:nombre>
+        <mus:sexo>Masculino</mus:sexo>
+        <mus:edad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">75</mus:edad>
+        <mus:paisOrigen>Mexico</mus:paisOrigen>
+        <mus:popularidad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">87</mus:popularidad>
+        <mus:numeroHits rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">7</mus:numeroHits>
+        <mus:vestimentaPrincipal>Traje formal de compositor sinfonico</mus:vestimentaPrincipal>
+        <mus:rolArtista>Compositor</mus:rolArtista>
+        <mus:crea rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#DanzonNo2"/>
+        <mus:crea rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#SuiteSinfonicaDelSur"/>
+        <mus:crea rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ToccataAndina"/>
+        <mus:perteneceAGrupo rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#OrquestaSinfonicaLatinoamericana"/>
+        <mus:perteneceAProductora rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#SinfonicaLatinaProductions"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#SeruGiran">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GrupoMusical"/>
+        <mus:nombre>Seru Giran</mus:nombre>
+        <mus:tipo>Banda</mus:tipo>
+        <mus:cantidadMiembros rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4</mus:cantidadMiembros>
+        <mus:fechaFundacionGrupo rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1978</mus:fechaFundacionGrupo>
+        <mus:fechaFundacion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1978</mus:fechaFundacion>
+        <mus:paisOrigen>Argentina</mus:paisOrigen>
+        <mus:popularidad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">90</mus:popularidad>
+        <mus:numeroHits rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">13</mus:numeroHits>
+        <mus:vestimentaPrincipal>Vestuario de rock progresivo latinoamericano</mus:vestimentaPrincipal>
+        <mus:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Seminare"/>
+        <mus:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RasgunaLasPiedras"/>
+        <mus:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#PeperinaTema"/>
+        <mus:tieneAlbum rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#PeperinaAlbum"/>
+        <mus:participaEnEvento rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ConciertoSodaMonumental"/>
+        <mus:tieneIntegrante rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#CharlyGarcia"/>
+        <mus:tieneIntegrante rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#PedroAznar"/>
+        <mus:tieneIntegrante rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#DavidLebon"/>
+        <mus:perteneceAProductora rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ProgLatamStudios"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#OrquestaSinfonicaLatinoamericana">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GrupoMusical"/>
+        <mus:nombre>Orquesta Sinfonica Latinoamericana</mus:nombre>
+        <mus:tipo>Orquesta sinfonica</mus:tipo>
+        <mus:cantidadMiembros rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">80</mus:cantidadMiembros>
+        <mus:fechaFundacionGrupo rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1998</mus:fechaFundacionGrupo>
+        <mus:fechaFundacion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1998</mus:fechaFundacion>
+        <mus:paisOrigen>Mexico</mus:paisOrigen>
+        <mus:popularidad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">85</mus:popularidad>
+        <mus:numeroHits rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">6</mus:numeroHits>
+        <mus:vestimentaPrincipal>Frac y vestuario formal de gala</mus:vestimentaPrincipal>
+        <mus:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#DanzonNo2"/>
+        <mus:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#SuiteSinfonicaDelSur"/>
+        <mus:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ToccataAndina"/>
+        <mus:tieneAlbum rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ObrasSinfonicasLatinas"/>
+        <mus:participaEnEvento rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ConciertoSinfonicoColon"/>
+        <mus:tieneIntegrante rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ArturoMarquez"/>
+        <mus:perteneceAProductora rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#SinfonicaLatinaProductions"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#TQG">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Single"/>
+        <mus:titulo>TQG</mus:titulo>
+        <mus:tipoCancion>Pop urbano</mus:tipoCancion>
+        <mus:duracionCancion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">199</mus:duracionCancion>
+        <mus:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">199</mus:duracion>
+        <mus:fecha>2023</mus:fecha>
+        <mus:tipoLanzamiento>Single</mus:tipoLanzamiento>
+        <mus:plataforma>Spotify</mus:plataforma>
+        <mus:colaboracion>Karol G con Shakira</mus:colaboracion>
+        <mus:perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Pop"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#JohnnyBGoode">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <mus:titulo>Johnny B. Goode</mus:titulo>
+        <mus:tipoCancion>Rock and Roll</mus:tipoCancion>
+        <mus:duracionCancion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">161</mus:duracionCancion>
+        <mus:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">161</mus:duracion>
+        <mus:fecha>1958</mus:fecha>
+        <mus:tipoLanzamiento>Single</mus:tipoLanzamiento>
+        <mus:plataforma>Vinyl</mus:plataforma>
+        <mus:colaboracion>No</mus:colaboracion>
+        <mus:perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RockAndRoll"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RollOverBeethoven">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <mus:titulo>Roll Over Beethoven</mus:titulo>
+        <mus:tipoCancion>Rock and Roll</mus:tipoCancion>
+        <mus:duracionCancion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">144</mus:duracionCancion>
+        <mus:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">144</mus:duracion>
+        <mus:fecha>1956</mus:fecha>
+        <mus:tipoLanzamiento>Single</mus:tipoLanzamiento>
+        <mus:plataforma>Vinyl</mus:plataforma>
+        <mus:colaboracion>No</mus:colaboracion>
+        <mus:perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RockAndRoll"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#PersianaAmericana">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <mus:titulo>Persiana Americana</mus:titulo>
+        <mus:tipoCancion>Rock</mus:tipoCancion>
+        <mus:duracionCancion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">292</mus:duracionCancion>
+        <mus:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">292</mus:duracion>
+        <mus:fecha>1986</mus:fecha>
+        <mus:tipoLanzamiento>Single</mus:tipoLanzamiento>
+        <mus:plataforma>YouTube</mus:plataforma>
+        <mus:colaboracion>No</mus:colaboracion>
+        <mus:perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RockLatino"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Seminare">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <mus:titulo>Seminare</mus:titulo>
+        <mus:tipoCancion>Rock progresivo</mus:tipoCancion>
+        <mus:duracionCancion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">278</mus:duracionCancion>
+        <mus:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">278</mus:duracion>
+        <mus:fecha>1978</mus:fecha>
+        <mus:tipoLanzamiento>Cancion</mus:tipoLanzamiento>
+        <mus:plataforma>Spotify</mus:plataforma>
+        <mus:colaboracion>No</mus:colaboracion>
+        <mus:perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RockProgresivo"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RasgunaLasPiedras">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <mus:titulo>Rasguna las Piedras</mus:titulo>
+        <mus:tipoCancion>Rock progresivo</mus:tipoCancion>
+        <mus:duracionCancion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">243</mus:duracionCancion>
+        <mus:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">243</mus:duracion>
+        <mus:fecha>1973</mus:fecha>
+        <mus:tipoLanzamiento>Cancion</mus:tipoLanzamiento>
+        <mus:plataforma>Spotify</mus:plataforma>
+        <mus:colaboracion>No</mus:colaboracion>
+        <mus:perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RockProgresivo"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#PeperinaTema">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <mus:titulo>Peperina</mus:titulo>
+        <mus:tipoCancion>Rock progresivo</mus:tipoCancion>
+        <mus:duracionCancion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">229</mus:duracionCancion>
+        <mus:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">229</mus:duracion>
+        <mus:fecha>1981</mus:fecha>
+        <mus:tipoLanzamiento>Cancion</mus:tipoLanzamiento>
+        <mus:plataforma>Vinyl</mus:plataforma>
+        <mus:colaboracion>No</mus:colaboracion>
+        <mus:perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RockProgresivo"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#DanzonNo2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <mus:titulo>Danzon No. 2</mus:titulo>
+        <mus:tipoCancion>Sinfonico</mus:tipoCancion>
+        <mus:duracionCancion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">540</mus:duracionCancion>
+        <mus:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">540</mus:duracion>
+        <mus:fecha>1994</mus:fecha>
+        <mus:tipoLanzamiento>Obra</mus:tipoLanzamiento>
+        <mus:plataforma>Concert Hall</mus:plataforma>
+        <mus:colaboracion>No</mus:colaboracion>
+        <mus:perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Sinfonico"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#SuiteSinfonicaDelSur">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <mus:titulo>Suite Sinfonica del Sur</mus:titulo>
+        <mus:tipoCancion>Fusion sinfonica</mus:tipoCancion>
+        <mus:duracionCancion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">610</mus:duracionCancion>
+        <mus:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">610</mus:duracion>
+        <mus:fecha>2001</mus:fecha>
+        <mus:tipoLanzamiento>Obra</mus:tipoLanzamiento>
+        <mus:plataforma>Concert Hall</mus:plataforma>
+        <mus:colaboracion>No</mus:colaboracion>
+        <mus:perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Jazz"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ToccataAndina">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <mus:titulo>Toccata Andina</mus:titulo>
+        <mus:tipoCancion>Sinfonico andino</mus:tipoCancion>
+        <mus:duracionCancion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">500</mus:duracionCancion>
+        <mus:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">500</mus:duracion>
+        <mus:fecha>2005</mus:fecha>
+        <mus:tipoLanzamiento>Obra</mus:tipoLanzamiento>
+        <mus:plataforma>Concert Hall</mus:plataforma>
+        <mus:colaboracion>No</mus:colaboracion>
+        <mus:perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#FolkloreAndino"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ChuckBerryGold">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Album"/>
+        <mus:titulo>Chuck Berry Gold</mus:titulo>
+        <mus:anioLanzamiento rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1959</mus:anioLanzamiento>
+        <mus:numeroCanciones rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">14</mus:numeroCanciones>
+        <mus:agenteAlbum>Chuck Berry</mus:agenteAlbum>
+        <mus:agente>Chuck Berry</mus:agente>
+        <mus:duracionAlbum rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2200</mus:duracionAlbum>
+        <mus:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2200</mus:duracion>
+        <mus:producidoPorTexto>Blue Note Productions</mus:producidoPorTexto>
+        <mus:producidoPor>Blue Note Productions</mus:producidoPor>
+        <mus:contieneCancion rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#JohnnyBGoode"/>
+        <mus:contieneCancion rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RollOverBeethoven"/>
+        <mus:producidoPorOrganizacion rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#BlueNoteProductions"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#PeperinaAlbum">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Album"/>
+        <mus:titulo>Peperina</mus:titulo>
+        <mus:anioLanzamiento rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1981</mus:anioLanzamiento>
+        <mus:numeroCanciones rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">9</mus:numeroCanciones>
+        <mus:agenteAlbum>Seru Giran</mus:agenteAlbum>
+        <mus:agente>Seru Giran</mus:agente>
+        <mus:duracionAlbum rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2100</mus:duracionAlbum>
+        <mus:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2100</mus:duracion>
+        <mus:producidoPorTexto>Prog Latam Studios</mus:producidoPorTexto>
+        <mus:producidoPor>Prog Latam Studios</mus:producidoPor>
+        <mus:contieneCancion rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Seminare"/>
+        <mus:contieneCancion rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#PeperinaTema"/>
+        <mus:producidoPorOrganizacion rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ProgLatamStudios"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ObrasSinfonicasLatinas">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Album"/>
+        <mus:titulo>Obras Sinfonicas Latinas</mus:titulo>
+        <mus:anioLanzamiento rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2005</mus:anioLanzamiento>
+        <mus:numeroCanciones rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">8</mus:numeroCanciones>
+        <mus:agenteAlbum>Orquesta Sinfonica Latinoamericana</mus:agenteAlbum>
+        <mus:agente>Orquesta Sinfonica Latinoamericana</mus:agente>
+        <mus:duracionAlbum rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3600</mus:duracionAlbum>
+        <mus:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3600</mus:duracion>
+        <mus:producidoPorTexto>Sinfonica Latina Productions</mus:producidoPorTexto>
+        <mus:producidoPor>Sinfonica Latina Productions</mus:producidoPor>
+        <mus:contieneCancion rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#DanzonNo2"/>
+        <mus:contieneCancion rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#SuiteSinfonicaDelSur"/>
+        <mus:contieneCancion rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ToccataAndina"/>
+        <mus:producidoPorOrganizacion rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#SinfonicaLatinaProductions"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#EstadioMonumentalBuenosAires">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#EspacioMusical"/>
+        <mus:nombre>Estadio Monumental Buenos Aires</mus:nombre>
+        <mus:tipo>Estadio</mus:tipo>
+        <mus:pais>Argentina</mus:pais>
+        <mus:ciudad>Buenos Aires</mus:ciudad>
+        <mus:capacidad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">84000</mus:capacidad>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#MetLifeStadium">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#EspacioMusical"/>
+        <mus:nombre>MetLife Stadium</mus:nombre>
+        <mus:tipo>Estadio</mus:tipo>
+        <mus:pais>Estados Unidos</mus:pais>
+        <mus:ciudad>New Jersey</mus:ciudad>
+        <mus:capacidad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">82500</mus:capacidad>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#TeatroColon">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#EspacioMusical"/>
+        <mus:nombre>Teatro Colon</mus:nombre>
+        <mus:tipo>Teatro</mus:tipo>
+        <mus:pais>Argentina</mus:pais>
+        <mus:ciudad>Buenos Aires</mus:ciudad>
+        <mus:capacidad rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2487</mus:capacidad>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#TourDeLaFuria">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GiraMusical"/>
+        <mus:nombre>Tour de la Furia</mus:nombre>
+        <mus:duracionEvento rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">180</mus:duracionEvento>
+        <mus:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">180</mus:duracion>
+        <mus:lugar>America del Sur</mus:lugar>
+        <mus:cantidadPublico rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">150000</mus:cantidadPublico>
+        <mus:cantidadDeArtistas rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</mus:cantidadDeArtistas>
+        <mus:gira>Tour de la Furia</mus:gira>
+        <mus:listaDeCanciones>De Musica Ligera, Persiana Americana</mus:listaDeCanciones>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#LasMujeresYaNoLloranWorldTour">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GiraMusical"/>
+        <mus:nombre>Las Mujeres Ya No Lloran World Tour</mus:nombre>
+        <mus:duracionEvento rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">210</mus:duracionEvento>
+        <mus:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">210</mus:duracion>
+        <mus:lugar>America</mus:lugar>
+        <mus:cantidadPublico rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">200000</mus:cantidadPublico>
+        <mus:cantidadDeArtistas rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</mus:cantidadDeArtistas>
+        <mus:gira>Las Mujeres Ya No Lloran World Tour</mus:gira>
+        <mus:listaDeCanciones>Hips Don't Lie, TQG</mus:listaDeCanciones>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GiraSinfonicaLatina">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GiraMusical"/>
+        <mus:nombre>Gira Sinfonica Latina</mus:nombre>
+        <mus:duracionEvento rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">160</mus:duracionEvento>
+        <mus:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">160</mus:duracion>
+        <mus:lugar>Argentina y Mexico</mus:lugar>
+        <mus:cantidadPublico rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">12000</mus:cantidadPublico>
+        <mus:cantidadDeArtistas rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</mus:cantidadDeArtistas>
+        <mus:gira>Gira Sinfonica Latina</mus:gira>
+        <mus:listaDeCanciones>Danzon No. 2, Suite Sinfonica del Sur, Toccata Andina</mus:listaDeCanciones>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ConciertoSodaMonumental">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Concierto"/>
+        <mus:nombre>Concierto Monumental de Rock Latino</mus:nombre>
+        <mus:duracionEvento rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">190</mus:duracionEvento>
+        <mus:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">190</mus:duracion>
+        <mus:lugar>Buenos Aires</mus:lugar>
+        <mus:cantidadPublico rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">78000</mus:cantidadPublico>
+        <mus:cantidadDeArtistas rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</mus:cantidadDeArtistas>
+        <mus:gira>Tour de la Furia</mus:gira>
+        <mus:listaDeCanciones>De Musica Ligera, Persiana Americana, Seminare</mus:listaDeCanciones>
+        <mus:seRealizaEn rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#EstadioMonumentalBuenosAires"/>
+        <mus:formaParteDeGira rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#TourDeLaFuria"/>
+        <mus:tieneCancionEnSetlist rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#DeMusicaLigera"/>
+        <mus:tieneCancionEnSetlist rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#PersianaAmericana"/>
+        <mus:tieneCancionEnSetlist rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Seminare"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ConciertoShakiraMetLife">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Concierto"/>
+        <mus:nombre>Shakira en MetLife</mus:nombre>
+        <mus:duracionEvento rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">210</mus:duracionEvento>
+        <mus:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">210</mus:duracion>
+        <mus:lugar>New Jersey</mus:lugar>
+        <mus:cantidadPublico rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">82000</mus:cantidadPublico>
+        <mus:cantidadDeArtistas rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</mus:cantidadDeArtistas>
+        <mus:gira>Las Mujeres Ya No Lloran World Tour</mus:gira>
+        <mus:listaDeCanciones>Hips Don't Lie, TQG, La Bicicleta</mus:listaDeCanciones>
+        <mus:seRealizaEn rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#MetLifeStadium"/>
+        <mus:formaParteDeGira rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#LasMujeresYaNoLloranWorldTour"/>
+        <mus:tieneCancionEnSetlist rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#HipsDontLie"/>
+        <mus:tieneCancionEnSetlist rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#TQG"/>
+        <mus:tieneCancionEnSetlist rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#LaBicicleta"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ConciertoSinfonicoColon">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Concierto"/>
+        <mus:nombre>Concierto Sinfonico en el Colon</mus:nombre>
+        <mus:duracionEvento rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">150</mus:duracionEvento>
+        <mus:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">150</mus:duracion>
+        <mus:lugar>Buenos Aires</mus:lugar>
+        <mus:cantidadPublico rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2400</mus:cantidadPublico>
+        <mus:cantidadDeArtistas rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</mus:cantidadDeArtistas>
+        <mus:gira>Gira Sinfonica Latina</mus:gira>
+        <mus:listaDeCanciones>Danzon No. 2, Suite Sinfonica del Sur, Toccata Andina</mus:listaDeCanciones>
+        <mus:seRealizaEn rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#TeatroColon"/>
+        <mus:formaParteDeGira rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GiraSinfonicaLatina"/>
+        <mus:tieneCancionEnSetlist rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#DanzonNo2"/>
+        <mus:tieneCancionEnSetlist rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#SuiteSinfonicaDelSur"/>
+        <mus:tieneCancionEnSetlist rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ToccataAndina"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RockAndRollHallAward">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Reconocimiento"/>
+        <mus:nombre>Rock and Roll Hall Award</mus:nombre>
+        <mus:resultado>Ganador</mus:resultado>
+        <mus:nivel>Internacional</mus:nivel>
+        <mus:fecha>1960</mus:fecha>
+        <mus:obraRelacionada>Chuck Berry Gold</mus:obraRelacionada>
+        <mus:categoria>Best Rock and Roll Album</mus:categoria>
+        <mus:artistaRelacionado>Chuck Berry</mus:artistaRelacionado>
+        <mus:reconoceObra rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ChuckBerryGold"/>
+        <mus:reconoceArtista rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ChuckBerry"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#AmericanClassicAwardChuckBerry">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Reconocimiento"/>
+        <mus:nombre>American Classic Award</mus:nombre>
+        <mus:resultado>Ganador</mus:resultado>
+        <mus:nivel>Internacional</mus:nivel>
+        <mus:fecha>1961</mus:fecha>
+        <mus:obraRelacionada>Chuck Berry Gold</mus:obraRelacionada>
+        <mus:categoria>Historic Rock Album</mus:categoria>
+        <mus:artistaRelacionado>Chuck Berry</mus:artistaRelacionado>
+        <mus:reconoceObra rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ChuckBerryGold"/>
+        <mus:reconoceArtista rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ChuckBerry"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GrammyRetroRockAward">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Reconocimiento"/>
+        <mus:nombre>Grammy Retro Rock Award</mus:nombre>
+        <mus:resultado>Ganador</mus:resultado>
+        <mus:nivel>Internacional</mus:nivel>
+        <mus:fecha>1962</mus:fecha>
+        <mus:obraRelacionada>Chuck Berry Gold</mus:obraRelacionada>
+        <mus:categoria>Album legado del rock</mus:categoria>
+        <mus:artistaRelacionado>Chuck Berry</mus:artistaRelacionado>
+        <mus:reconoceObra rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ChuckBerryGold"/>
+        <mus:reconoceArtista rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ChuckBerry"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#PremioGardelSeminare">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Reconocimiento"/>
+        <mus:nombre>Premio Gardel</mus:nombre>
+        <mus:resultado>Ganador</mus:resultado>
+        <mus:nivel>Nacional</mus:nivel>
+        <mus:fecha>1982</mus:fecha>
+        <mus:obraRelacionada>Seminare</mus:obraRelacionada>
+        <mus:categoria>Mejor cancion de rock progresivo</mus:categoria>
+        <mus:artistaRelacionado>Seru Giran</mus:artistaRelacionado>
+        <mus:reconoceObra rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Seminare"/>
+        <mus:reconoceArtista rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#SeruGiran"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#PremioSinfonicoAmericano">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Reconocimiento"/>
+        <mus:nombre>Premio Sinfonico Americano</mus:nombre>
+        <mus:resultado>Ganador</mus:resultado>
+        <mus:nivel>Internacional</mus:nivel>
+        <mus:fecha>2006</mus:fecha>
+        <mus:obraRelacionada>Obras Sinfonicas Latinas</mus:obraRelacionada>
+        <mus:categoria>Mejor album sinfonico</mus:categoria>
+        <mus:artistaRelacionado>Orquesta Sinfonica Latinoamericana</mus:artistaRelacionado>
+        <mus:reconoceObra rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ObrasSinfonicasLatinas"/>
+        <mus:reconoceArtista rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#OrquestaSinfonicaLatinoamericana"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#CancionParaMiMuerte">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <mus:titulo>Cancion para Mi Muerte</mus:titulo>
+        <mus:tipoCancion>Rock progresivo</mus:tipoCancion>
+        <mus:duracionCancion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">230</mus:duracionCancion>
+        <mus:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">230</mus:duracion>
+        <mus:fecha>1972</mus:fecha>
+        <mus:tipoLanzamiento>Cancion</mus:tipoLanzamiento>
+        <mus:plataforma>Vinyl</mus:plataforma>
+        <mus:colaboracion>No</mus:colaboracion>
+        <mus:perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RockProgresivo"/>
     </owl:NamedIndividual>
 
 </rdf:RDF>
