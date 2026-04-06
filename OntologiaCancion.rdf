@@ -873,6 +873,7 @@
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#LuzmilaCarpio">
         <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cantante"/>
+        <untitled-ontology-3:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#OfrendaDeLosPajaros"/>
         <untitled-ontology-3:fechaNacimiento rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1949</untitled-ontology-3:fechaNacimiento>
         <untitled-ontology-3:nombre>LuzmilaCarpio</untitled-ontology-3:nombre>
     </owl:NamedIndividual>
@@ -883,8 +884,6 @@
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#OfrendaDeLosPajaros">
         <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cancion"/>
-        <untitled-ontology-3:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">4.30</untitled-ontology-3:duracion>
-        <untitled-ontology-3:tieneNombre>OfrendaDeLosPajaros</untitled-ontology-3:tieneNombre>
     </owl:NamedIndividual>
     
 
