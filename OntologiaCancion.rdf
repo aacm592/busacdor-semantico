@@ -1,0 +1,833 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns="http://www.semanticweb.org/sarai/1/ontologies/2026/Musica/"
+     xml:base="http://www.semanticweb.org/sarai/1/ontologies/2026/Musica/"
+     xmlns:owl="http://www.w3.org/2002/07/owl#"
+     xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+     xmlns:xml="http://www.w3.org/XML/1998/namespace"
+     xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+     xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+     xmlns:untitled-ontology-3="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#">
+    <owl:Ontology rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3"/>
+    
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Object Properties
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Eventos -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Eventos"/>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Musica -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Musica"/>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Produccion -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Produccion"/>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#RelacionesComplejas -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#RelacionesComplejas"/>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#colaboraCon -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#colaboraCon">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#RelacionesComplejas"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#contieneCancion -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#contieneCancion">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Musica"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Album"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cancion"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#crea -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#crea">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Compositor"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cancion"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#disponibleEn -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#disponibleEn">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Produccion"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cancion"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#PlataformasStreaming"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#distribuidoPor -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#distribuidoPor">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Produccion"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Album"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Distribucion"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#formaParteDeGira -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#formaParteDeGira">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Eventos"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Concierto"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#GiraMusical"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#influenciadoPor -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#influenciadoPor">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#RelacionesComplejas"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#GeneroMusical"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#GeneroMusical"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#interpreta -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#interpreta">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cancion"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#participaEn -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#participaEn">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Eventos"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Evento"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#perteneceAGenero -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#perteneceAGenero">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Musica"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cancion"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#GeneroMusical"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#perteneceAGrupo -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#perteneceAGrupo">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Persona"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#GrupoMusical"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#producidoPor -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#producidoPor">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Produccion"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Album"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#ProduccionMusical"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#tieneAlbum -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#tieneAlbum">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Musica"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Album"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#tieneIntegrante -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#tieneIntegrante">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#GrupoMusical"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Persona"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#tieneSetList -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#tieneSetList">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Eventos"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Concierto"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cancion"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#tieneSubGenero -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#tieneSubGenero">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Musica"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#GeneroMusical"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Subgenero"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Data properties
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Album -->
+
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Album"/>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista -->
+
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#BPM -->
+
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#BPM">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cancion"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cancion"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#int"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cancion -->
+
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cancion"/>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Evento -->
+
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Evento"/>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Popularidad -->
+
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Popularidad"/>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#afinacion -->
+
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#afinacion">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cancion"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cancion"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#añoLanzamiento -->
+
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#añoLanzamiento">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Album"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Album"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#int"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#cantidadPublico -->
+
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#cantidadPublico">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Evento"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Evento"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#int"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#duracion -->
+
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#duracion">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cancion"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cancion"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#float"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#fechaEvento -->
+
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#fechaEvento">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Evento"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Evento"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#fechaNacimiento -->
+
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#fechaNacimiento">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Persona"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#nombre -->
+
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#nombre">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#numeroCanciones -->
+
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#numeroCanciones">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Album"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Album"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#int"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#numeroPremios -->
+
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#numeroPremios">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Popularidad"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Album"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#int"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#paisOrigen -->
+
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#paisOrigen">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#popularidad -->
+
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#popularidad">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Popularidad"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cancion"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#int"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#tieneNombre -->
+
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#tieneNombre">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cancion"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cancion"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#ubicacion -->
+
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#ubicacion">
+        <rdfs:subPropertyOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Evento"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Evento"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Classes
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Afinacion -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Afinacion">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#ElementoTecnico"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Agente -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Agente"/>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Album -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Album">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#ObraMusical"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Arreglista -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Arreglista">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Persona"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Agente"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#BPM -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#BPM">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#ElementoTecnico"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Banda -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Banda">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#GrupoMusical"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cancion -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cancion">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#ObraMusical"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cantante -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cantante">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Persona"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Clasificacion -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Clasificacion"/>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Compositor -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Compositor">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Persona"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Concierto -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Concierto">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Evento"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cuarteto -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cuarteto">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#GrupoMusical"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#DirectorMusical -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#DirectorMusical">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Persona"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Distribucion -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Distribucion">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Produccion"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Duo -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Duo">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#GrupoMusical"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Duracion -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Duracion">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#ElementoTecnico"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#ElementoTecnico -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#ElementoTecnico"/>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Ensayo -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Ensayo">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Evento"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#EscenaMusical -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#EscenaMusical">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Clasificacion"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#EstiloMusical -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#EstiloMusical">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Clasificacion"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Evento -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Evento"/>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#EventoMusical -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#EventoMusical">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Evento"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Festival -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Festival">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Evento"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#GeneroMusical -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#GeneroMusical">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Clasificacion"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#GiraMusical -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#GiraMusical">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Evento"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Grabacion -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Grabacion">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#ObraMusical"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#GrupoMusical -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#GrupoMusical">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#LargaDuracion -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#LargaDuracion">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Album"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Letrista -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Letrista">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Persona"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#MezclaMusical -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#MezclaMusical">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Produccion"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Musico -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Musico">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Persona"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#ObraMusical -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#ObraMusical"/>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Organizacion -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Organizacion">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Agente"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Orquesta -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Orquesta">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#GrupoMusical"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Persona -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Persona">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Artista"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#PlataformasStreaming -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#PlataformasStreaming">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Organizacion"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#PlayList -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#PlayList">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#ObraMusical"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Produccion -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Produccion"/>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#ProduccionMusical -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#ProduccionMusical">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Produccion"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#ProductorMusical -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#ProductorMusical">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Persona"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Productora -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Productora">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Organizacion"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#ReproduccionExtendida -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#ReproduccionExtendida">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Album"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Ritmo -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Ritmo">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#ElementoTecnico"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#SelloDiscografico -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#SelloDiscografico">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Organizacion"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Sencillo -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Sencillo">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Album"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Subgenero -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Subgenero">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Clasificacion"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Trio -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Trio">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#GrupoMusical"/>
+    </owl:Class>
+    
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Individuals
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#HipsDontLie -->
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#HipsDontLie">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cancion"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#LoundreService -->
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#LoundreService">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Album"/>
+        <untitled-ontology-3:contieneCancion rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#HipsDontLie"/>
+        <untitled-ontology-3:BPM rdf:datatype="http://www.w3.org/2001/XMLSchema#int">100</untitled-ontology-3:BPM>
+        <untitled-ontology-3:duracion rdf:datatype="http://www.w3.org/2001/XMLSchema#float">3.38</untitled-ontology-3:duracion>
+        <untitled-ontology-3:tieneNombre>&quot;Hips Dont Lie&quot;</untitled-ontology-3:tieneNombre>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Pop -->
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Pop">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#GeneroMusical"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Shakira -->
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Shakira">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#Cantante"/>
+        <untitled-ontology-3:interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/untitled-ontology-3#HipsDontLie"/>
+        <untitled-ontology-3:nombre>&quot;Shakira&quot;</untitled-ontology-3:nombre>
+        <untitled-ontology-3:paisOrigen>&quot;Colombia&quot;</untitled-ontology-3:paisOrigen>
+    </owl:NamedIndividual>
+</rdf:RDF>
+
+
+
+<!-- Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi -->
+
