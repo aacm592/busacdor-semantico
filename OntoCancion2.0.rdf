@@ -3637,6 +3637,147 @@
         <tempoBPM rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">105</tempoBPM>
     </owl:NamedIndividual>
 
+<owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#EnLaCiudadDeLaFuria">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <escritaPor rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GustavoCerati"/>
+        <interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#SodaStereo"/>
+        <perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RockLatino"/>
+        <titulo rdf:datatype="http://www.w3.org/2001/XMLSchema#string">En La Ciudad De La Furia</titulo>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#CuandoPaseElTemblor">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <escritaPor rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GustavoCerati"/>
+        <interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#SodaStereo"/>
+        <perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RockLatino"/>
+        <titulo rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Cuando Pase El Temblor</titulo>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#TratameSuavemente">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#SodaStereo"/>
+        <perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RockLatino"/>
+        <titulo rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Tratame Suavemente</titulo>
+    </owl:NamedIndividual>
+
+    <rdf:Description rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ConciertoSodaMonumental">
+        <tieneCancionEnSetlist rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#EnLaCiudadDeLaFuria"/>
+        <tieneCancionEnSetlist rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#CuandoPaseElTemblor"/>
+        <tieneCancionEnSetlist rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#TratameSuavemente"/>
+    </rdf:Description>
+
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Inevitable">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <escritaPor rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Shakira"/>
+        <interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Shakira"/>
+        <perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RockLatino"/>
+        <titulo rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Inevitable</titulo>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#CiegaSordomuda">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <escritaPor rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Shakira"/>
+        <interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Shakira"/>
+        <perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Pop"/>
+        <titulo rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Ciega, Sordomuda</titulo>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#WakaWaka">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <escritaPor rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Shakira"/>
+        <interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Shakira"/>
+        <perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Pop"/>
+        <titulo rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Waka Waka (Esto es Africa)</titulo>
+    </owl:NamedIndividual>
+
+    <rdf:Description rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ConciertoShakiraMetLife">
+        <tieneCancionEnSetlist rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Inevitable"/>
+        <tieneCancionEnSetlist rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#CiegaSordomuda"/>
+        <tieneCancionEnSetlist rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#WakaWaka"/>
+    </rdf:Description>
+
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ComoTeExtranoMiAmor">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#CafeTacvba"/>
+        <perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RockAlternativo"/>
+        <titulo rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Como Te Extrano Mi Amor</titulo>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ChilangaBanda">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#CafeTacvba"/>
+        <perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RockAlternativo"/>
+        <titulo rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Chilanga Banda</titulo>
+    </owl:NamedIndividual>
+
+    <rdf:Description rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ConciertoCafeTacvbaCDMX">
+        <tieneCancionEnSetlist rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ComoTeExtranoMiAmor"/>
+        <tieneCancionEnSetlist rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ChilangaBanda"/>
+    </rdf:Description>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Ranchera">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GeneroMusical"/>
+        <nombre rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Ranchera</nombre>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Bolero">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GeneroMusical"/>
+        <nombre rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Bolero</nombre>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#PopLatino">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GeneroMusical"/>
+        <nombre rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Pop Latino</nombre>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Guaguanco">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GeneroMusical"/>
+        <nombre rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Guaguanco</nombre>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#VicenteFernandez">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Artista"/>
+        <nombre rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Vicente Fernandez</nombre>
+        <interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ElRey"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ElRey">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <titulo rdf:datatype="http://www.w3.org/2001/XMLSchema#string">El Rey</titulo>
+        <perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Ranchera"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#LuisMiguel">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Artista"/>
+        <nombre rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Luis Miguel</nombre>
+        <interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#LaBarca"/>
+        <interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#LaIncondicional"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#LaBarca">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <titulo rdf:datatype="http://www.w3.org/2001/XMLSchema#string">La Barca</titulo>
+        <perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Bolero"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#LaIncondicional">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <titulo rdf:datatype="http://www.w3.org/2001/XMLSchema#string">La Incondicional</titulo>
+        <perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#PopLatino"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Quimbara">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <titulo rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Quimbara</titulo>
+        <perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Guaguanco"/>
+    </owl:NamedIndividual>
+    
+    <rdf:Description rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#CeliaCruz">
+        <interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Quimbara"/>
+    </rdf:Description>
+
 </rdf:RDF>
 
 
