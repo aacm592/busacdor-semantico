@@ -1,0 +1,316 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX : <http://www.semanticweb.org/sarai/ontologies/2026/3/musica#>
+
+# 1. Album de Rock & Roll mas premiado
+SELECT ?album (COUNT(?premio) AS ?totalPremios)
+WHERE {
+  ?album rdf:type :Album ;
+         :contieneCancion ?cancion .
+  ?cancion :perteneceAGenero :RockAndRoll .
+  ?premio rdf:type :Reconocimiento ;
+          :reconoceObra ?album .
+}
+GROUP BY ?album
+ORDER BY DESC(?totalPremios)
+LIMIT 1
+
+# 2. Concierto con mas publico de un artista o grupo
+SELECT ?concierto ?nombre ?publico
+WHERE {
+  ?concierto rdf:type :Concierto ;
+             :nombre ?nombre ;
+             :cantidadPublico ?publico .
+}
+ORDER BY DESC(?publico)
+LIMIT 1
+
+# 3. Vestimenta tipica de la diablada
+SELECT ?vestimenta
+WHERE {
+  :Diablada :vestimentaFolclorica ?vestimenta .
+}
+
+# 4. Grupo musical latinoamericano mas exitoso
+SELECT ?grupo ?popularidad ?hits
+WHERE {
+  ?grupo rdf:type :GrupoMusical ;
+         :paisOrigen ?pais ;
+         :popularidad ?popularidad ;
+         :numeroHits ?hits .
+  FILTER(?pais IN ("Argentina","Bolivia","Colombia","Chile","Mexico","Puerto Rico","Cuba","Republica Dominicana","Uruguay","Peru"))
+}
+ORDER BY DESC(?popularidad) DESC(?hits)
+LIMIT 1
+
+# 5. Origen del jazz
+SELECT ?origen
+WHERE {
+  :Jazz :origen ?origen .
+}
+
+# 6. Canciones de rock interpretadas por una banda especifica
+SELECT ?cancion ?titulo ?genero
+WHERE {
+  :SodaStereo :interpreta ?cancion .
+  ?cancion :titulo ?titulo ;
+           :perteneceAGenero ?genero .
+  ?genero :nombre ?nombreGenero .
+  FILTER(CONTAINS(LCASE(STR(?nombreGenero)), "rock"))
+}
+ORDER BY ?titulo
+
+# 7. Vestimenta principal de un cantante o grupo
+SELECT ?agente ?vestimenta
+WHERE {
+  VALUES ?agente { :Shakira :SodaStereo :LosKjarkas :Metallica }
+  ?agente :vestimentaPrincipal ?vestimenta .
+}
+
+# 8. Compositor o autor de una cancion especifica
+SELECT ?cancion ?autor
+WHERE {
+  VALUES ?cancion { :DeMusicaLigera }
+  ?cancion :escritaPor ?autor .
+}
+
+# 9. Decada de origen de un genero musical
+SELECT ?genero ?epoca
+WHERE {
+  VALUES ?genero { :RockAndRoll :Jazz :RockProgresivo :HeavyMetal }
+  ?genero :epoca ?epoca .
+}
+
+# 10. Albumes de un artista o grupo determinado
+SELECT ?album ?titulo
+WHERE {
+  :Shakira :tieneAlbum ?album .
+  ?album :titulo ?titulo .
+}
+ORDER BY ?titulo
+
+# 11. Artistas que colaboraron con un cantante o grupo especifico
+SELECT ?colaborador
+WHERE {
+  :Shakira :colaboraCon ?colaborador .
+}
+
+# 12. Generos musicales interpretados por un artista determinado
+SELECT DISTINCT ?genero ?nombreGenero
+WHERE {
+  :Shakira :interpreta ?cancion .
+  ?cancion :perteneceAGenero ?genero .
+  ?genero :nombre ?nombreGenero .
+}
+ORDER BY ?nombreGenero
+
+# 13. Canciones interpretadas en un concierto especifico
+SELECT ?cancion ?titulo
+WHERE {
+  :ConciertoShakiraMetLife :tieneCancionEnSetlist ?cancion .
+  ?cancion :titulo ?titulo .
+}
+ORDER BY ?titulo
+
+# 14. Vestimenta comun en un genero musical determinado
+SELECT ?genero ?vestimenta
+WHERE {
+  VALUES ?genero { :FolkloreAndino :RockLatino :HeavyMetal }
+  ?genero :vestimentaComun ?vestimenta .
+}
+
+# 15. Artistas que pertenecen a un mismo genero musical
+SELECT DISTINCT ?agente
+WHERE {
+  ?agente rdf:type :Agente ;
+          :interpreta ?cancion .
+  ?cancion :perteneceAGenero :RockLatino .
+}
+ORDER BY ?agente
+
+# 16. Productora con mayor cantidad de musica
+SELECT ?productora (COUNT(?cancion) AS ?totalCanciones)
+WHERE {
+  ?agente :perteneceAProductora ?productora ;
+          :interpreta ?cancion .
+}
+GROUP BY ?productora
+ORDER BY DESC(?totalCanciones)
+LIMIT 1
+
+# 17. Productora con mayor cantidad de albumes de artistas
+SELECT ?productora (COUNT(?album) AS ?totalAlbumes)
+WHERE {
+  ?agente :perteneceAProductora ?productora ;
+          :tieneAlbum ?album .
+}
+GROUP BY ?productora
+ORDER BY DESC(?totalAlbumes)
+LIMIT 1
+
+# 18. Productora con mayor representacion de artistas
+SELECT ?productora (COUNT(?agente) AS ?totalArtistas)
+WHERE {
+  ?agente :perteneceAProductora ?productora .
+}
+GROUP BY ?productora
+ORDER BY DESC(?totalArtistas)
+LIMIT 1
+
+# 19. Artista con mayor cantidad de colaboraciones
+SELECT ?agente (COUNT(?otro) AS ?totalColaboraciones)
+WHERE {
+  ?agente rdf:type :Agente ;
+          :colaboraCon ?otro .
+}
+GROUP BY ?agente
+ORDER BY DESC(?totalColaboraciones)
+LIMIT 1
+
+# 20. Artista con mas hits
+SELECT ?agente ?hits
+WHERE {
+  ?agente rdf:type :Agente ;
+          :numeroHits ?hits .
+}
+ORDER BY DESC(?hits)
+LIMIT 1
+
+# 21. Album de un genero especifico producido por una productora determinada
+SELECT DISTINCT ?album ?titulo
+WHERE {
+  ?album rdf:type :Album ;
+         :titulo ?titulo ;
+         :producidoPorOrganizacion :BlueNoteProductions ;
+         :contieneCancion ?cancion .
+  ?cancion :perteneceAGenero :RockAndRoll .
+}
+
+# 22. Generos surgidos por influencia de otros generos
+SELECT ?genero ?generoBase
+WHERE {
+  ?genero rdf:type :GeneroMusical ;
+          :influenciadoPorGenero ?generoBase .
+}
+ORDER BY ?genero
+
+# 23. Artistas que pertenecen a una misma productora
+SELECT ?artista
+WHERE {
+  ?artista :perteneceAProductora :UniversalMusicLatino .
+}
+ORDER BY ?artista
+
+# 24. Artistas que ganaron premios por un album o cancion especifica
+SELECT DISTINCT ?artista ?premio
+WHERE {
+  ?premio rdf:type :Reconocimiento ;
+          :reconoceArtista ?artista ;
+          :reconoceObra :ChuckBerryGold .
+}
+
+# 25. Generos mas populares en una decada determinada
+SELECT ?genero ?nombreGenero (COUNT(?cancion) AS ?totalCanciones)
+WHERE {
+  ?cancion :perteneceAGenero ?genero ;
+           :fecha ?fecha .
+  ?genero :nombre ?nombreGenero .
+  FILTER(xsd:integer(?fecha) >= 1980 && xsd:integer(?fecha) < 1990)
+}
+GROUP BY ?genero ?nombreGenero
+ORDER BY DESC(?totalCanciones)
+
+# 26. Canciones con afinacion inferior a E Standard
+SELECT ?cancion ?titulo ?afinacion
+WHERE {
+  ?cancion :titulo ?titulo ;
+           :afinacion ?afinacion .
+  FILTER(?afinacion IN ("Eb Standard", "D Standard", "Drop C"))
+}
+ORDER BY ?titulo
+
+# 27. Canciones con tempo mayor a 180 BPM
+SELECT ?cancion ?titulo ?bpm
+WHERE {
+  ?cancion :titulo ?titulo ;
+           :tempoBPM ?bpm .
+  FILTER(?bpm > 180)
+}
+ORDER BY DESC(?bpm)
+
+# 28. Grupos musicales que suelen usar ritmo acelerado
+SELECT DISTINCT ?grupo ?genero
+WHERE {
+  ?grupo rdf:type :GrupoMusical ;
+         :interpreta ?cancion .
+  ?cancion :perteneceAGenero ?genero .
+  ?genero :ritmo ?ritmo .
+  FILTER(CONTAINS(LCASE(STR(?ritmo)), "acelerado"))
+}
+ORDER BY ?grupo
+
+# 29. Artistas de Rock Progresivo originarios de Latinoamerica
+SELECT DISTINCT ?artista ?pais
+WHERE {
+  ?artista rdf:type :Agente ;
+           :paisOrigen ?pais ;
+           :interpreta ?cancion .
+  ?cancion :perteneceAGenero :RockProgresivo .
+  FILTER(?pais IN ("Argentina","Bolivia","Chile","Colombia","Mexico","Peru","Uruguay"))
+}
+ORDER BY ?artista
+
+# 30. Compositores de orquestas sinfonicas que usan mas de 2 generos
+SELECT ?compositor (COUNT(DISTINCT ?genero) AS ?totalGeneros)
+WHERE {
+  ?compositor rdf:type :Artista ;
+              :perteneceAGrupo ?grupo ;
+              :crea ?obra .
+  ?grupo :tipo ?tipoGrupo .
+  ?obra :perteneceAGenero ?genero .
+  FILTER(CONTAINS(LCASE(STR(?tipoGrupo)), "orquesta"))
+}
+GROUP BY ?compositor
+HAVING(COUNT(DISTINCT ?genero) > 2)
+
+# 31. Canciones compuestas por un artista especifico
+SELECT ?cancion ?titulo
+WHERE {
+  :GustavoCerati :crea ?cancion .
+  ?cancion :titulo ?titulo .
+}
+ORDER BY ?titulo
+
+# 32. Albumes lanzados en un anio determinado
+SELECT ?album ?titulo
+WHERE {
+  ?album rdf:type :Album ;
+         :titulo ?titulo ;
+         :anioLanzamiento 1986 .
+}
+ORDER BY ?titulo
+
+# 33. Grupos musicales formados por determinados artistas
+SELECT DISTINCT ?grupo
+WHERE {
+  ?grupo rdf:type :GrupoMusical ;
+         :tieneIntegrante :CharlyGarcia ;
+         :tieneIntegrante :PedroAznar .
+}
+
+# 34. Pais de origen de un artista o grupo especifico
+SELECT ?agente ?pais
+WHERE {
+  VALUES ?agente { :Shakira :SodaStereo :Metallica :LosKjarkas }
+  ?agente :paisOrigen ?pais .
+}
+
+# 35. Conciertos realizados por un artista o grupo en una gira especifica
+SELECT ?concierto ?nombre
+WHERE {
+  :Shakira :participaEnEvento ?concierto .
+  ?concierto rdf:type :Concierto ;
+             :formaParteDeGira :LasMujeresYaNoLloranWorldTour ;
+             :nombre ?nombre .
+}
+ORDER BY ?nombre
