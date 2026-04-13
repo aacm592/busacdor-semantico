@@ -3525,6 +3525,118 @@
         <resultado>Ganador</resultado>
     </owl:NamedIndividual>
 
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#AstorPiazzolla">
+        <perteneceAGrupo rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#OrquestaSinfonicaLatinoamericana"/>
+        <crea rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#CancionPrueba1"/>
+        <crea rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#CancionPrueba2"/>
+        <crea rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#CancionPrueba3"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#CancionPrueba1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Tango"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#CancionPrueba2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Jazz"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#CancionPrueba3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RockAndRoll"/>
+    </owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cumbia">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GeneroMusical"/>
+        <nombre rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Cumbia</nombre>
+        <origen rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Colombia</origen>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#BossaNova">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GeneroMusical"/>
+        <influenciadoPorGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Jazz"/>
+        <nombre rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Bossa Nova</nombre>
+        <origen rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Brasil</origen>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#JoaoGilberto">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Artista"/>
+        <crea rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GarotaDeIpanema"/>
+        <interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GarotaDeIpanema"/>
+        <nombre rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Joao Gilberto</nombre>
+        <paisOrigen rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Brasil</paisOrigen>
+        <rolArtista rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Compositor</rolArtista>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GarotaDeIpanema">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <escritaPor rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#JoaoGilberto"/>
+        <interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#JoaoGilberto"/>
+        <perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#BossaNova"/>
+        <titulo rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Garota de Ipanema</titulo>
+        <afinacion rdf:datatype="http://www.w3.org/2001/XMLSchema#string">E Standard</afinacion>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#HectorLavoe">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Artista"/>
+        <interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ElCantante"/>
+        <nombre rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Hector Lavoe</nombre>
+        <paisOrigen rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Puerto Rico</paisOrigen>
+        <rolArtista rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Cantante</rolArtista>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#ElCantante">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#HectorLavoe"/>
+        <perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Salsa"/>
+        <titulo rdf:datatype="http://www.w3.org/2001/XMLSchema#string">El Cantante</titulo>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#NataliaLafourcade">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Artista"/>
+        <crea rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#HastaLaRaiz"/>
+        <interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#HastaLaRaiz"/>
+        <nombre rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Natalia Lafourcade</nombre>
+        <paisOrigen rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Mexico</paisOrigen>
+        <rolArtista rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Cantante</rolArtista>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#HastaLaRaiz">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <escritaPor rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#NataliaLafourcade"/>
+        <interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#NataliaLafourcade"/>
+        <perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Pop"/>
+        <titulo rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Hasta la Raiz</titulo>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#EnanitosVerdes">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#GrupoMusical"/>
+        <interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#LamentoBoliviano"/>
+        <tieneIntegrante rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#MarcianoCantero"/>
+        <nombre rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Enanitos Verdes</nombre>
+        <paisOrigen rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Argentina</paisOrigen>
+        <tipo rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Banda</tipo>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#MarcianoCantero">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Artista"/>
+        <perteneceAGrupo rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#EnanitosVerdes"/>
+        <crea rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#LamentoBoliviano"/>
+        <nombre rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Marciano Cantero</nombre>
+        <paisOrigen rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Argentina</paisOrigen>
+        <rolArtista rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Compositor</rolArtista>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#LamentoBoliviano">
+        <rdf:type rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#Cancion"/>
+        <escritaPor rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#MarcianoCantero"/>
+        <interpreta rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#EnanitosVerdes"/>
+        <perteneceAGenero rdf:resource="http://www.semanticweb.org/sarai/ontologies/2026/3/musica#RockLatino"/>
+        <titulo rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Lamento Boliviano</titulo>
+        <tempoBPM rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">105</tempoBPM>
+    </owl:NamedIndividual>
+
 </rdf:RDF>
 
 
