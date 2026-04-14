@@ -102,13 +102,11 @@ WHERE {
 ORDER BY ?nombreGenero
 
 # 13. Canciones interpretadas en un concierto especifico
-SELECT ?cancion ?titulo
+SELECT ?canciones
 WHERE {
-  :ConciertoShakiraMetLife :tieneCancionEnSetlist ?cancion .
-  ?cancion :titulo ?titulo .
+  :ConciertoSinfonicoColon rdf:type :Concierto ;
+                           :listaDeCanciones ?canciones .
 }
-ORDER BY ?titulo
-
 # 14. Vestimenta comun en un genero musical determinado
 SELECT ?genero ?vestimenta
 WHERE {
@@ -165,10 +163,10 @@ ORDER BY DESC(?totalColaboraciones)
 LIMIT 1
 
 # 20. Artista con mas hits
-SELECT ?agente ?hits
+SELECT ?artista ?hits
 WHERE {
-  ?agente rdf:type :Agente ;
-          :numeroHits ?hits .
+  ?artista rdf:type :Artista ;
+           :numeroHits ?hits .
 }
 ORDER BY DESC(?hits)
 LIMIT 1
