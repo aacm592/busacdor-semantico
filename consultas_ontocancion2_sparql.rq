@@ -3,17 +3,16 @@ PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 PREFIX : <http://www.semanticweb.org/sarai/ontologies/2026/3/musica#>
 
 # 1. Album de Rock & Roll mas premiado
-SELECT ?album (COUNT(?premio) AS ?totalPremios)
+SELECT ?album (COUNT(?reconocimiento) AS ?totalPremios)
 WHERE {
-  ?album rdf:type :Album ;
-         :contieneCancion ?cancion .
-  ?cancion :perteneceAGenero :RockAndRoll .
-  ?premio rdf:type :Reconocimiento ;
-          :reconoceObra ?album .
+  ?album a :Album .
+  ?album :perteneceAGenero :RockAndRoll.
+
+  OPTIONAL {
+  ?reconocimiento :reconoceObra ?cancion .
 }
-GROUP BY ?album
-ORDER BY DESC(?totalPremios)
-LIMIT 1
+
+}
 
 # 2. Concierto con mas publico de un artista o grupo
 SELECT ?concierto ?nombre ?publico
@@ -61,10 +60,10 @@ WHERE {
 ORDER BY ?titulo
 
 # 7. Vestimenta principal de un cantante o grupo
-SELECT ?agente ?vestimenta
+SELECT ?artista ?vestimenta
 WHERE {
-  VALUES ?agente { :Shakira :SodaStereo :LosKjarkas :Metallica }
-  ?agente :vestimentaPrincipal ?vestimenta .
+  ?artista a :Artista .
+  ?artista :vestimentaPrincipal ?vestimenta .
 }
 
 # 8. Compositor o autor de una cancion especifica
@@ -75,26 +74,24 @@ WHERE {
 }
 
 # 9. Decada de origen de un genero musical
-SELECT ?genero ?epoca
+SELECT ?decada
 WHERE {
-  VALUES ?genero { :RockAndRoll :Jazz :RockProgresivo :HeavyMetal }
-  ?genero :epoca ?epoca .
+  :GeneroEspecifico :epoca ?decada .
 }
 
 # 10. Albumes de un artista o grupo determinado
-SELECT ?album ?titulo
+SELECT ?album ?artista
 WHERE {
-  :Shakira :tieneAlbum ?album .
-  ?album :titulo ?titulo .
+  ?album a :Album .
+  ?album :agenteAlbum ?artista .
 }
-ORDER BY ?titulo
 
 # 11. Artistas que colaboraron con un cantante o grupo especifico
-SELECT ?colaborador
+SELECT ?single  ?colaboracion
 WHERE {
-  :Shakira :colaboraCon ?colaborador .
+  ?single a :Single .
+  ?single :colaboracion ?colaboracion .
 }
-
 # 12. Generos musicales interpretados por un artista determinado
 SELECT DISTINCT ?genero ?nombreGenero
 WHERE {
