@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Buscador Semántico Musical</title>
+    <style>
+        body {
+            font-family: Arial;
+            padding: 20px;
+        }
+
+        input,
+        select,
+        button {
+            padding: 10px;
+            margin: 5px;
+        }
+
+        .resultado {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>🎵 Buscador Semántico</h2>
+
+    <select id="tipo">
+        <option value="genero">Buscar canciones por género</option>
+        <option value="artista">Buscar álbumes por artista</option>
+        <option value="canciones-artista">Buscar canciones por artista</option>
+    </select>
+
+    <input type="text" id="valor" placeholder="Ej: rock, The Weeknd">
+
+    <button onclick="buscar()">Buscar</button>
+
+    <div id="resultados"></div>
+
+    <script>
+        async function buscar() {
+            const tipo = document.getElementById("tipo").value;
+            const valor = document.getElementById("valor").value;
+
+            const res = await fetch("http://localhost:3000/buscar", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ tipo, valor })
+            });
+
+            const data = await res.json();
+
+            const contenedor = document.getElementById("resultados");
+            contenedor.innerHTML = "";
+
+            if (data.length === 0) {
+                contenedor.innerHTML = "<p>No hay resultados</p>";
+                return;
+            }
+
+            data.forEach(item => {
+                const div = document.createElement("div");
+                div.classList.add("resultado");
+
+                // Mostrar cualquier variable que venga
+                let texto = "";
+                for (let key in item) {
+                    texto += `${key}: ${item[key].value} | `;
+                }
+
+                div.innerText = texto;
+                contenedor.appendChild(div);
+            });
+        }
+    </script>
+
+</body>
+
+</html>
