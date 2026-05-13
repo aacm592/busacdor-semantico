@@ -19,9 +19,11 @@ PREFIX : <http://www.semanticweb.org/sarai/ontologies/2026/3/musica#>
 `;
 
 // 🔠 Normalizador
-const normalizar = (txt) =>
-  txt.charAt(0).toUpperCase() + txt.slice(1).toLowerCase();
-
+const normalizar = (txt) => {
+  return txt.split(' ')
+            .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+            .join('');
+};
 
 // ===============================
 // RUTA PRINCIPAL
@@ -34,12 +36,14 @@ app.get("/", (req, res) => {
 // ===============================
 // BUSCADOR SEMÁNTICO
 // ===============================
-app.get("/buscar", async (req, res) => {
+// Se cambia app.get por app.post para coincidir con el fetch del frontend
+app.post("/buscar", async (req, res) => {
 
-  const { tipo, valor } = req.query;
+  // Se extraen los datos desde req.body en lugar de req.query
+  const { tipo, valor } = req.body;
 
   let query = "";
-
+  
   switch (tipo) {
 
     // =========================================
@@ -165,6 +169,21 @@ app.get("/buscar", async (req, res) => {
 
       break;
 
+      // =========================================
+    // Canciones de un artista
+    // =========================================
+    case "cancionesDeArtista":
+
+      query = `
+      ${PREFIX}
+
+      SELECT ?cancion
+      WHERE {
+        :${normalizar(valor)} :interpreta ?cancion .
+      }
+      `;
+
+      break;
 
     // =========================================
     // Consulta inválida
