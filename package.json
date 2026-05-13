@@ -1,0 +1,28 @@
+{
+    "name": "buscador-semantico",
+    "version": "1.0.0",
+    "main": "server.js",
+    "type": "module",
+    "dependencies": {
+        "axios": "^1.16.0",
+        "cors": "^2.8.6",
+        "express": "^4.22.2",
+        "node-fetch": "^3.3.2"
+    },
+    "description": "",
+    "scripts": {
+        "test": "echo \"Error: no test specified\" && exit 1",
+        "start": "node server.js"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/ValeRia896-bit/Ontologia.git"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "bugs": {
+        "url": "https://github.com/ValeRia896-bit/Ontologia/issues"
+    },
+    "homepage": "https://github.com/ValeRia896-bit/Ontologia#readme"
+}
