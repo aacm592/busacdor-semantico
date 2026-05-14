@@ -1,211 +1,305 @@
 import express from "express";
-import fetch from "node-fetch";
 import cors from "cors";
+import fetch from "node-fetch";
 
 const app = express();
 
 app.use(cors());
-app.use(express.json());
 
 const PORT = 3000;
 
-// ⚠️ CAMBIA aquí si tu dataset tiene otro nombre
-const FUSEKI_URL = "http://localhost:3030/OntologiaMusica/query";
+const FUSEKI_URL =
+  "http://localhost:3030/OntologiaMusica/query";
 
-// Prefix de tu ontología
-const PREFIX = `
-PREFIX : <http://www.semanticweb.org/sarai/ontologies/2026/3/musica#>
+app.get("/buscar", async (req, res) => {
 
-`;
+  const consultaOriginal =
+    req.query.consulta || "";
 
-// 🔠 Normalizador
-const normalizar = (txt) => {
-  return txt.split(' ')
-            .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-            .join('');
-};
-
-// ===============================
-// RUTA PRINCIPAL
-// ===============================
-app.get("/", (req, res) => {
-  res.send("Servidor semántico funcionando 🚀");
-});
-
-
-// ===============================
-// BUSCADOR SEMÁNTICO
-// ===============================
-// Se cambia app.get por app.post para coincidir con el fetch del frontend
-app.post("/buscar", async (req, res) => {
-
-  // Se extraen los datos desde req.body en lugar de req.query
-  const { tipo, valor } = req.body;
+  const consulta =
+    consultaOriginal.toLowerCase().trim();
 
   let query = "";
-  
-  switch (tipo) {
 
-    // =========================================
-    // Álbumes por género
-    // =========================================
-    case "albumPorGenero":
+  // ==================================================
+  // CANCIONES DE UN ARTISTA
+  // ==================================================
 
-      query = `
-      ${PREFIX}
+  if (
+    consulta.includes("canciones de") ||
+    consulta.includes("que canciones interpreta") ||
+    consulta.includes("temas de")
+  ) {
 
-      SELECT ?album
-      WHERE {
-        ?album a :Album .
-        ?album :perteneceAGenero :${normalizar(valor)} .
-      }
-      `;
+    let artista = consulta;
 
-      break;
+    artista = artista
+      .replace("canciones de", "")
+      .replace("que canciones interpreta", "")
+      .replace("temas de", "")
+      .trim();
 
+    query = `
+PREFIX : <http://www.semanticweb.org/sarai/ontologies/2026/3/musica#>
 
-    // =========================================
-    // Álbum más premiado
-    // =========================================
-    case "albumMasPremiado":
+SELECT ?cancion
+WHERE {
 
-      query = `
-      ${PREFIX}
+  ?artista :interpreta ?cancion .
 
-      SELECT ?album (COUNT(?premio) AS ?cantidadPremios)
-      WHERE {
+  FILTER(
+    CONTAINS(
+      LCASE(STR(?artista)),
+      "${artista.toLowerCase()}"
+    )
+  )
+}
+`;
+  }
 
-        ?album a :Album .
+  // ==================================================
+  // ALBUMES DE ARTISTA
+  // ==================================================
 
-        OPTIONAL {
-          ?premio :reconoceObra ?album .
-        }
+  else if (
+    consulta.includes("albumes de") ||
+    consulta.includes("álbumes de")
+  ) {
 
-      }
+    let artista = consulta;
 
-      GROUP BY ?album
-      ORDER BY DESC(?cantidadPremios)
-      LIMIT 1
-      `;
+    artista = artista
+      .replace("albumes de", "")
+      .replace("álbumes de", "")
+      .trim();
 
-      break;
+    query = `
+PREFIX : <http://www.semanticweb.org/sarai/ontologies/2026/3/musica#>
 
+SELECT ?album
+WHERE {
 
-    // =========================================
-    // Origen de género musical
-    // =========================================
-    case "origenGenero":
+  ?artista :tieneAlbum ?album .
 
-      query = `
-      ${PREFIX}
+  FILTER(
+    CONTAINS(
+      LCASE(STR(?artista)),
+      "${artista.toLowerCase()}"
+    )
+  )
+}
+`;
+  }
 
-      SELECT ?origen
-      WHERE {
+  // ==================================================
+  // GENEROS DE ARTISTA
+  // ==================================================
 
-        :${normalizar(valor)} :origen ?origen .
+  else if (
+    consulta.includes("generos de") ||
+    consulta.includes("géneros de") ||
+    consulta.includes("que genero canta")
+  ) {
 
-      }
-      `;
+    let artista = consulta;
 
-      break;
+    artista = artista
+      .replace("generos de", "")
+      .replace("géneros de", "")
+      .replace("que genero canta", "")
+      .trim();
 
+    query = `
+PREFIX : <http://www.semanticweb.org/sarai/ontologies/2026/3/musica#>
 
-    // =========================================
-    // Canciones por género
-    // =========================================
-    case "cancionesPorGenero":
+SELECT DISTINCT ?genero
+WHERE {
 
-      query = `
-      ${PREFIX}
+  ?artista :interpreta ?cancion .
 
-      SELECT ?cancion
-      WHERE {
+  ?cancion :perteneceAGenero ?genero .
 
-        ?cancion a :Cancion ;
-                  :perteneceAGenero :${normalizar(valor)} .
+  FILTER(
+    CONTAINS(
+      LCASE(STR(?artista)),
+      "${artista.toLowerCase()}"
+    )
+  )
+}
+`;
+  }
 
-      }
-      `;
+  // ==================================================
+  // AUTOR DE CANCION
+  // ==================================================
 
-      break;
+  else if (
+    consulta.includes("autor de") ||
+    consulta.includes("quien escribio") ||
+    consulta.includes("compositor de")
+  ) {
 
+    let cancion = consulta;
 
-    // =========================================
-    // Álbumes de un artista
-    // =========================================
-    case "albumesDeArtista":
+    cancion = cancion
+      .replace("autor de", "")
+      .replace("quien escribio", "")
+      .replace("compositor de", "")
+      .trim();
 
-      query = `
-      ${PREFIX}
+    query = `
+PREFIX : <http://www.semanticweb.org/sarai/ontologies/2026/3/musica#>
 
-      SELECT ?album
-      WHERE {
+SELECT ?autor
+WHERE {
 
-        ?album a :Album ;
-               :agenteAlbum "${valor}" .
+  ?cancion :escritaPor ?autor .
 
-      }
-      `;
+  FILTER(
+    CONTAINS(
+      LCASE(STR(?cancion)),
+      "${cancion.toLowerCase()}"
+    )
+  )
+}
+`;
+  }
 
-      break;
+  // ==================================================
+  // ORIGEN DEL JAZZ
+  // ==================================================
 
+  else if (
+    consulta.includes("origen del jazz")
+  ) {
 
-    // =========================================
-    // Reconocimientos de un álbum
-    // =========================================
-    case "premiosAlbum":
+    query = `
+PREFIX : <http://www.semanticweb.org/sarai/ontologies/2026/3/musica#>
 
-      query = `
-      ${PREFIX}
+SELECT ?origen
+WHERE {
 
-      SELECT ?premio
-      WHERE {
+  :Jazz :origen ?origen .
+}
+`;
+  }
 
-        ?premio a :Reconocimiento ;
-                 :reconoceObra :${normalizar(valor)} .
+  // ==================================================
+  // CONCIERTO CON MAS PUBLICO
+  // ==================================================
 
-      }
-      `;
+  else if (
+    consulta.includes("concierto con mas publico") ||
+    consulta.includes("concierto más publico")
+  ) {
 
-      break;
+    query = `
+PREFIX : <http://www.semanticweb.org/sarai/ontologies/2026/3/musica#>
 
-      // =========================================
-    // Canciones de un artista
-    // =========================================
-    case "cancionesDeArtista":
+SELECT ?concierto ?publico
+WHERE {
 
-      query = `
-      ${PREFIX}
+  ?concierto a :Concierto ;
+              :cantidadPublico ?publico .
+}
+ORDER BY DESC(?publico)
+LIMIT 1
+`;
+  }
 
-      SELECT ?cancion
-      WHERE {
-        :${normalizar(valor)} :interpreta ?cancion .
-      }
-      `;
+  // ==================================================
+  // PRODUCTORA CON MAS ARTISTAS
+  // ==================================================
 
-      break;
+  else if (
+    consulta.includes("productora con mas artistas")
+  ) {
 
-    // =========================================
-    // Consulta inválida
-    // =========================================
-    default:
-      return res.status(400).json({
-        error: "Tipo de búsqueda no válido"
-      });
+    query = `
+PREFIX : <http://www.semanticweb.org/sarai/ontologies/2026/3/musica#>
 
+SELECT ?productora (COUNT(?agente) AS ?totalArtistas)
+WHERE {
+
+  ?agente :perteneceAProductora ?productora .
+}
+GROUP BY ?productora
+ORDER BY DESC(?totalArtistas)
+LIMIT 1
+`;
+  }
+
+  // ==================================================
+  // ARTISTA CON MAS HITS
+  // ==================================================
+
+  else if (
+    consulta.includes("artista con mas hits")
+  ) {
+
+    query = `
+PREFIX : <http://www.semanticweb.org/sarai/ontologies/2026/3/musica#>
+
+SELECT ?artista ?hits
+WHERE {
+
+  ?artista a :Artista ;
+            :numeroHits ?hits .
+}
+ORDER BY DESC(?hits)
+LIMIT 1
+`;
+  }
+
+  // ==================================================
+  // BUSQUEDA GENERAL
+  // ==================================================
+
+  else {
+
+    query = `
+PREFIX : <http://www.semanticweb.org/sarai/ontologies/2026/3/musica#>
+
+SELECT ?s ?p ?o
+WHERE {
+
+  ?s ?p ?o .
+
+  FILTER(
+    CONTAINS(
+      LCASE(STR(?s)),
+      "${consulta}"
+    )
+    ||
+    CONTAINS(
+      LCASE(STR(?o)),
+      "${consulta}"
+    )
+  )
+}
+LIMIT 20
+`;
   }
 
   try {
 
-    console.log("Consulta SPARQL:");
+    console.log("\n====================");
+    console.log("CONSULTA:");
+    console.log(consultaOriginal);
+
+    console.log("\nSPARQL:");
     console.log(query);
 
-    const url = FUSEKI_URL + "?query=" + encodeURIComponent(query);
+    const response = await fetch(FUSEKI_URL, {
 
-    const response = await fetch(url, {
+      method: "POST",
+
       headers: {
+        "Content-Type": "application/sparql-query",
         "Accept": "application/sparql-results+json"
-      }
+      },
+
+      body: query
     });
 
     const data = await response.json();
@@ -217,20 +311,14 @@ app.post("/buscar", async (req, res) => {
     console.error(error);
 
     res.status(500).json({
-      error: error.message
+      error: "Error consultando Fuseki"
     });
-
   }
-
 });
 
-
-// ===============================
-// INICIAR SERVIDOR
-// ===============================
 app.listen(PORT, () => {
 
-  console.log(`🚀 Servidor ejecutándose en:
-http://localhost:${PORT}`);
-
+  console.log(
+    `Servidor ejecutándose en http://localhost:${PORT}`
+  );
 });
