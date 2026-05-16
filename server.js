@@ -202,7 +202,34 @@ const ALBUMES_MAP = {
   "sol de los andes": "SolDeLosAndes",
   "un verano sin ti": "UnVeranoSinTi",
 };
+const ELEMENTOS_CULTURALES_MAP = {
+  "sombrero vueltiao": "SombreroVueltiao",
+  "mate": "Mate",
+  "poncho andino": "PonchoAndino",
+  "carnaval": "Carnaval",
+  "tango": "TangoElementoCultural",
+  "murga": "Murga",
+  "folklore": "FolkloreElemento",
+  "cultura latina": "CulturaLatina",
+  "tradicion andina": "TradicionAndina",
+  "danza folklorica": "DanzaFolklorica",
+  "baile folklorico": "BaileFolklorico"
+};
 
+const ESPACIOS_CULTURALES_MAP = {
+  "teatro colon": "TeatroColon",
+  "madison square garden": "MadisonSquareGarden",
+  "luna park": "LunaPark",
+  "opera de sidney": "OperaSidney",
+  "opera house": "OperaSidney",
+  "festival coachella": "Coachella",
+  "vive latino": "ViveLatino",
+  "woodstock": "Woodstock",
+  "movistar arena": "MovistarArena",
+  "estadio azteca": "EstadioAzteca",
+  "arena mexico": "ArenaMexico",
+  "palacio de los deportes": "PalacioDeLosDeportes"
+};
 // ═══════════════════════════════════════════════════════════════
 // Helper: buscar en un mapa por coincidencia parcial
 // ═══════════════════════════════════════════════════════════════
@@ -366,7 +393,35 @@ function detectarIntencion(consulta) {
 
   if (/lista (de )?canciones?|todas las canciones?|que canciones? (hay|tienes?|existen)/.test(c))
     return "LISTAR_CANCIONES";
+  // ── Elementos culturales ─────────────────────────────
+  if (/elementos? culturales?|tradiciones?|cultura de|simbolo cultural|patrimonio/.test(c))
+    return "ELEMENTOS_CULTURALES";
 
+  if (/que genero.*asociado|genero relacionado con|genero asociado a/.test(c))
+    return "GENERO_RELACIONADO_ELEMENTO";
+
+  // ── Espacios culturales ──────────────────────────────
+  if (/espacios? culturales?|teatros?|estadios?|arenas?|festivales?/.test(c))
+    return "ESPACIOS_CULTURALES";
+
+  if (/donde se presento|donde toco|donde canto|donde fue el concierto/.test(c))
+    return "LUGAR_PRESENTACION";
+
+  if (/eventos? en|conciertos? en|festivales? en/.test(c))
+    return "EVENTOS_EN_ESPACIO";
+
+  // ── Preguntas más naturales ──────────────────────────
+  if (/que sabe(s)? de|hablame de|informacion de|informacion sobre|datos sobre/.test(c))
+    return "INFO_GENERAL";
+
+  if (/quien(es)? participa(n)? en|quien estuvo en|artistas? en/.test(c))
+    return "ARTISTAS_EN_EVENTO";
+
+  if (/duracion de|cuanto duro|cuanto dura/.test(c))
+    return "DURACION";
+
+  if (/de que pais es|de donde viene|cual es el pais de/.test(c))
+    return "PAIS_ORIGEN";
   return "BUSQUEDA_GENERAL";
 }
 
@@ -403,6 +458,8 @@ function extraerEntidad(consulta, tipo) {
   if (tipo === "genero") return buscarEnMapa(texto, GENEROS_MAP);
   if (tipo === "cancion") return buscarEnMapa(texto, CANCIONES_MAP);
   if (tipo === "album") return buscarEnMapa(texto, ALBUMES_MAP);
+  if (tipo === "elemento") return buscarEnMapa(texto, ELEMENTOS_CULTURALES_MAP);
+  if (tipo === "espacio") return buscarEnMapa(texto, ESPACIOS_CULTURALES_MAP);
   return texto;
 }
 
@@ -1122,39 +1179,291 @@ LIMIT 50`;
         }).join("\n");
         return res.json({ respuesta: `Canciones en la ontología:\n${lista}` });
       }
+      case "ELEMENTOS_CULTURALES": {
+        query = `${PREFIX}
+      SELECT ?nombre
+      WHERE {
+        ?e a :ElementoCultural .
+        OPTIONAL { ?e :nombre ?nombre . }
+      }
+      ORDER BY ?nombre`;
 
-      // ─────────────────────────────────────────────────────────
-      // Búsqueda general como fallback
-      // ─────────────────────────────────────────────────────────
-      default: {
-        const termino = consultaOriginal.toLowerCase()
-          .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-          .replace(/[?¿]/g, "").trim();
+        const r = await ejecutarSPARQL(query);
+
+        if (!r.length)
+          return res.json({ respuesta: "No encontré elementos culturales." });
+
+        const lista = r.map((b, i) => {
+          return `${i + 1}. ${b.nombre?.value || "?"}`;
+        }).join("\n");
+
+        return res.json({
+          respuesta: `Elementos culturales:\n${lista}`
+        });
+      }
+      case "GENERO_RELACIONADO_ELEMENTO": {
+
+        const elementoIRI = extraerEntidad(consultaOriginal, "elemento");
+
+        if (!elementoIRI)
+          return res.json({
+            respuesta: "No reconocí el elemento cultural."
+          });
 
         query = `${PREFIX}
-SELECT DISTINCT ?s ?p ?o
-WHERE {
-  ?s ?p ?o .
-  FILTER(
-    CONTAINS(LCASE(STR(?s)), "${termino}") ||
-    CONTAINS(LCASE(STR(?o)), "${termino}")
-  )
-}
-LIMIT 15`;
+      SELECT ?nombreGenero
+      WHERE {
+        ?g a :GeneroMusical ;
+           :asociadoAElementoCultural :${elementoIRI} .
+      
+        OPTIONAL { ?g :nombre ?nombreGenero . }
+      }`;
+
         const r = await ejecutarSPARQL(query);
-        if (!r.length) {
+
+        if (!r.length)
           return res.json({
-            respuesta: `No encontré resultados para "${consultaOriginal}".\n\nPuedes preguntar cosas como:\n• canciones de Shakira\n• canciones del género pop\n• álbumes de Bad Bunny\n• origen del Jazz\n• de dónde es Soda Stereo\n• artistas del género rock latino\n• concierto con más público`
+            respuesta: `No encontré géneros relacionados con ${elementoIRI}.`
           });
+
+        const lista = r.map((b, i) => {
+          return `${i + 1}. ${b.nombreGenero?.value || "?"}`;
+        }).join("\n");
+
+        return res.json({
+          respuesta: `Géneros relacionados con ${elementoIRI}:\n${lista}`
+        });
+      }
+      case "ESPACIOS_CULTURALES": {
+
+        query = `${PREFIX}
+      SELECT ?nombre
+      WHERE {
+        ?e a :EspacioCultural .
+        OPTIONAL { ?e :nombre ?nombre . }
+      }
+      ORDER BY ?nombre`;
+
+        const r = await ejecutarSPARQL(query);
+
+        if (!r.length)
+          return res.json({
+            respuesta: "No encontré espacios culturales."
+          });
+
+        const lista = r.map((b, i) => {
+          return `${i + 1}. ${b.nombre?.value || "?"}`;
+        }).join("\n");
+
+        return res.json({
+          respuesta: `Espacios culturales:\n${lista}`
+        });
+      }
+      case "EVENTOS_EN_ESPACIO": {
+
+        const espacioIRI = extraerEntidad(consultaOriginal, "espacio");
+
+        if (!espacioIRI)
+          return res.json({
+            respuesta: "No reconocí el espacio cultural."
+          });
+
+        query = `${PREFIX}
+      SELECT ?nombreEvento
+      WHERE {
+        ?evento :seRealizaEn :${espacioIRI} .
+      
+        OPTIONAL {
+          ?evento :nombre ?nombreEvento .
         }
+      }`;
+
+        const r = await ejecutarSPARQL(query);
+
+        if (!r.length)
+          return res.json({
+            respuesta: `No encontré eventos en ${espacioIRI}.`
+          });
+
+        const lista = r.map((b, i) => {
+          return `${i + 1}. ${b.nombreEvento?.value || "?"}`;
+        }).join("\n");
+
+        return res.json({
+          respuesta: `Eventos en ${espacioIRI}:\n${lista}`
+        });
+      }
+      case "ARTISTAS_EN_EVENTO": {
+
+        const texto = consultaOriginal
+          .toLowerCase()
+          .replace("artistas en", "")
+          .replace("quienes participaron en", "")
+          .trim();
+
+        query = `${PREFIX}
+      SELECT ?nombreArtista
+      WHERE {
+        ?evento :nombre ?nombreEvento .
+      
+        FILTER(CONTAINS(LCASE(STR(?nombreEvento)), "${texto.toLowerCase()}"))
+      
+        ?artista :participaEnEvento ?evento .
+      
+        OPTIONAL {
+          ?artista :nombre ?nombreArtista .
+        }
+      }`;
+
+        const r = await ejecutarSPARQL(query);
+
+        if (!r.length)
+          return res.json({
+            respuesta: "No encontré artistas relacionados con ese evento."
+          });
+
+        const lista = r.map((b, i) => {
+          return `${i + 1}. ${b.nombreArtista?.value || "?"}`;
+        }).join("\n");
+
+        return res.json({
+          respuesta: `Artistas encontrados:\n${lista}`
+        });
+      }
+      case "DURACION": {
+
+        const texto = consultaOriginal.toLowerCase();
+
+        query = `${PREFIX}
+      SELECT ?nombre ?duracion
+      WHERE {
+        {
+          ?x a :Cancion .
+        }
+        UNION
+        {
+          ?x a :Concierto .
+        }
+      
+        OPTIONAL { ?x :nombre ?nombre . }
+        OPTIONAL { ?x :titulo ?nombre . }
+      
+        ?x :duracion ?duracion .
+      
+        FILTER(CONTAINS(LCASE(STR(?nombre)), "${texto}"))
+      }`;
+
+        const r = await ejecutarSPARQL(query);
+
+        if (!r.length)
+          return res.json({
+            respuesta: "No encontré duración registrada."
+          });
+
+        const b = r[0];
+
+        return res.json({
+          respuesta: `${b.nombre?.value || "Elemento"} dura ${b.duracion.value}.`
+        });
+      }
+      case "INFO_GENERAL": {
+
+        const termino = consultaOriginal
+          .toLowerCase()
+          .replace("que sabes de", "")
+          .replace("hablame de", "")
+          .replace("informacion de", "")
+          .replace("informacion sobre", "")
+          .trim();
+
+        query = `${PREFIX}
+      SELECT ?s ?p ?o
+      WHERE {
+        ?s ?p ?o .
+      
+        FILTER(
+          CONTAINS(LCASE(STR(?s)), "${termino}") ||
+          CONTAINS(LCASE(STR(?o)), "${termino}")
+        )
+      }
+      LIMIT 25`;
+
+        const r = await ejecutarSPARQL(query);
+
+        if (!r.length)
+          return res.json({
+            respuesta: `No encontré información sobre ${termino}.`
+          });
+
         const lista = r.map((b) => {
           const s = b.s.value.split("#").pop();
           const p = b.p.value.split("#").pop();
-          const o = b.o.value.includes("#") ? b.o.value.split("#").pop() : b.o.value;
+          const o = b.o.value.includes("#")
+            ? b.o.value.split("#").pop()
+            : b.o.value;
+
           return `${s} → ${p}: ${o}`;
         }).join("\n");
-        return res.json({ respuesta: `Resultados para "${consultaOriginal}":\n${lista}` });
+
+        return res.json({
+          respuesta: `Información encontrada:\n${lista}`
+        });
       }
+      default: {
+
+        const termino = consultaOriginal
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[?¿]/g, "")
+          .trim();
+
+        query = `${PREFIX}
+      SELECT DISTINCT ?s ?p ?o
+      WHERE {
+        ?s ?p ?o .
+      
+        FILTER(
+          CONTAINS(LCASE(STR(?s)), "${termino}") ||
+          CONTAINS(LCASE(STR(?p)), "${termino}") ||
+          CONTAINS(LCASE(STR(?o)), "${termino}")
+        )
+      }
+      LIMIT 30`;
+
+        const r = await ejecutarSPARQL(query);
+
+        if (!r.length) {
+          return res.json({
+            respuesta:
+              `No encontré resultados para "${consultaOriginal}".`
+
+          });
+        }
+
+        const lista = r.map((b) => {
+
+          const s = b.s.value.includes("#")
+            ? b.s.value.split("#").pop()
+            : b.s.value;
+
+          const p = b.p.value.includes("#")
+            ? b.p.value.split("#").pop()
+            : b.p.value;
+
+          const o = b.o.value.includes("#")
+            ? b.o.value.split("#").pop()
+            : b.o.value;
+
+          return `${s} → ${p}: ${o}`;
+
+        }).join("\n");
+
+        return res.json({
+          respuesta: `Resultados encontrados:\n${lista}`
+        });
+      }
+
     }
 
   } catch (error) {
