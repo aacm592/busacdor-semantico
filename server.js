@@ -231,7 +231,14 @@ function detectarIntencion(consulta) {
   if (/setlist|canciones del concierto|canciones (que toco|del evento)|que canciones toco en/.test(c)) return "SETLIST_CONCIERTO";
   if (/conciertos? en |eventos? en |que pasa en |que (hay|hubo) en /.test(c)) return "EVENTOS_EN_ESPACIO";
   if (/quien(es)? (toco|participa|actuaron?) en|artistas (del|en el|que estuvieron en) (concierto|evento|festival)/.test(c)) return "ARTISTAS_EN_EVENTO";
-  if (/informacion (del|sobre el) concierto|datos (del|sobre el) concierto/.test(c)) return "INFO_EVENTO";
+
+  // Propiedades específicas de un evento (lugar, gira, canciones)
+  if (/^lugar (de|del?)|lugar (del? )?(concierto|festival|gira|tour|evento)|donde (fue|se realizo|ocurrio) (el|la)|en que lugar/.test(c)) return "PROP_EVENTO";
+  if (/^gira (de|del?)|gira (del? )?(concierto|festival|evento)|a que gira (pertenece|pertenecia)|de que (gira|tour) (es|fue)/.test(c)) return "PROP_EVENTO";
+  if (/^canciones? (de|del?)|canciones? (del? )?(concierto|festival|gira|tour|evento)|lista de canciones? (de|del?)|setlist (de|del?)/.test(c)) return "PROP_EVENTO";
+  if (/^(lugar|gira|canciones?|setlist|listado) /.test(c)) return "PROP_EVENTO";
+
+  if (/informacion (del|sobre el|de la|sobre la) (concierto|festival|gira|tour|evento)|datos (del|sobre el|de la) (concierto|festival|gira|tour|evento)/.test(c)) return "INFO_EVENTO";
 
   // Espacios
   if (/espacios? (musicales?|culturales?)|recintos? musicales?|teatros?|estadios?|arenas?/.test(c)) return "LISTAR_ESPACIOS";
@@ -283,6 +290,30 @@ app.get("/buscar", async (req, res) => {
 
   const intencion = detectarIntencion(consultaOriginal);
   console.log(`\n[${intencion}] "${consultaOriginal}"`);
+
+  // Helper: busca un evento por texto libre en su nombre
+  // Extrae el nombre del evento de la consulta eliminando las palabras clave
+  const buscarEventoPorNombre = async (consulta) => {
+    const termino = norm(consulta)
+      .replace(/lugar|ciudad|donde|fue|es|se realizo|se hizo|en que|cuantos?|artistas?|cantidad|numero|publico|personas?|asistentes?|aforo|duracion|cuanto dura|minutos?|gira|tour|pertenece|forma parte|canciones?|setlist|lista de|tiene|tuvo|toca|tocaron|del|de la|del concierto|del festival|del evento|de la gira|del tour|informacion|datos|sobre|el|la|[?¿]/g, " ")
+      .replace(/\s+/g, " ").trim();
+    if (!termino || termino.length < 3) return null;
+    const r = await sparql(`${PREFIX}
+SELECT ?e ?nombre ?lugar ?publico ?duracion ?artistas ?gira ?lista ?espacioNombre
+WHERE {
+  { ?e a :Concierto . } UNION { ?e a :Festival . } UNION { ?e a :GiraMusical . }
+  ?e :nombre ?nombre .
+  FILTER(CONTAINS(LCASE(STR(?nombre)), "${termino}"))
+  OPTIONAL { ?e :lugar               ?lugar . }
+  OPTIONAL { ?e :cantidadPublico     ?publico . }
+  OPTIONAL { ?e :duracion            ?duracion . }
+  OPTIONAL { ?e :cantidadDeArtistas  ?artistas . }
+  OPTIONAL { ?e :gira                ?gira . }
+  OPTIONAL { ?e :listaDeCanciones    ?lista . }
+  OPTIONAL { ?e :seRealizaEn ?esp . ?esp :nombre ?espacioNombre . }
+} LIMIT 1`);
+    return r.length ? r[0] : null;
+  };
 
   try {
     switch (intencion) {
@@ -497,20 +528,27 @@ WHERE {
         const aIRI = extraerEntidad(consultaOriginal, "artista");
         if (!aIRI) return res.json({ respuesta: "No reconocí el artista." });
         const r = await sparql(`${PREFIX}
-SELECT ?nombre ?lugar ?publico ?tipoEvento
+SELECT ?nombre ?lugar ?publico ?gira ?duracion ?artistas ?lista ?espacioNombre
 WHERE {
   :${aIRI} :participaEnEvento ?e .
-  OPTIONAL { ?e :nombre ?nombre . }
-  OPTIONAL { ?e :lugar  ?lugar . }
-  OPTIONAL { ?e :cantidadPublico ?publico . }
-  OPTIONAL { ?e :seRealizaEn ?espacio . ?espacio :nombre ?tipoEvento . }
+  OPTIONAL { ?e :nombre              ?nombre . }
+  OPTIONAL { ?e :lugar               ?lugar . }
+  OPTIONAL { ?e :cantidadPublico     ?publico . }
+  OPTIONAL { ?e :gira                ?gira . }
+  OPTIONAL { ?e :duracion            ?duracion . }
+  OPTIONAL { ?e :cantidadDeArtistas  ?artistas . }
+  OPTIONAL { ?e :listaDeCanciones    ?lista . }
+  OPTIONAL { ?e :seRealizaEn ?esp . ?esp :nombre ?espacioNombre . }
 } ORDER BY ?nombre`);
         if (!r.length) return res.json({ respuesta: `No encontré eventos de ${aIRI}.` });
         const lista = r.map((b, i) => {
           const n = b.nombre?.value || "?";
-          const l = b.lugar?.value || "";
+          const l = b.espacioNombre?.value || b.lugar?.value || "";
           const p = b.publico?.value ? ` — ${parseInt(b.publico.value).toLocaleString()} asistentes` : "";
-          return `${i + 1}. ${n}${l ? ` (${l})` : ""}${p}`;
+          const g = b.gira?.value && b.gira.value.toLowerCase() !== "no" ? ` | gira: ${b.gira.value}` : "";
+          const d = b.duracion?.value ? ` | ${b.duracion.value} min` : "";
+          const ar = b.artistas?.value ? ` | ${b.artistas.value} artistas` : "";
+          return `${i + 1}. ${n}${l ? ` (${l})` : ""}${p}${g}${d}${ar}`;
         }).join("\n");
         return res.json({ respuesta: `Eventos de ${aIRI}:\n${lista}` });
       }
@@ -518,20 +556,29 @@ WHERE {
       // ── LISTAR TODOS LOS EVENTOS ─────────────────────────────
       case "LISTAR_EVENTOS": {
         const r = await sparql(`${PREFIX}
-SELECT ?nombre ?tipo ?publico ?lugar
+SELECT DISTINCT ?e ?nombre ?tipo ?publico ?lugar ?gira ?duracion ?artistas ?espacioNombre
 WHERE {
-  { ?e a :Concierto ; ?p ?o . BIND("Concierto" AS ?tipo) }
+  { ?e a :Concierto  . BIND("Concierto" AS ?tipo) }
   UNION
-  { ?e a :Festival  ; ?p ?o . BIND("Festival" AS ?tipo) }
+  { ?e a :Festival   . BIND("Festival"  AS ?tipo) }
+  UNION
+  { ?e a :GiraMusical . BIND("Gira"     AS ?tipo) }
   ?e :nombre ?nombre .
-  OPTIONAL { ?e :cantidadPublico ?publico . }
-  OPTIONAL { ?e :lugar ?lugar . }
+  OPTIONAL { ?e :cantidadPublico     ?publico . }
+  OPTIONAL { ?e :lugar               ?lugar . }
+  OPTIONAL { ?e :gira                ?gira . }
+  OPTIONAL { ?e :duracion            ?duracion . }
+  OPTIONAL { ?e :cantidadDeArtistas  ?artistas . }
+  OPTIONAL { ?e :seRealizaEn ?esp . ?esp :nombre ?espacioNombre . }
 } ORDER BY ?nombre`);
         if (!r.length) return res.json({ respuesta: "No encontré eventos." });
         const lista = r.map((b, i) => {
+          const l = b.espacioNombre?.value || b.lugar?.value || "";
           const p = b.publico?.value ? ` — ${parseInt(b.publico.value).toLocaleString()} asistentes` : "";
-          const l = b.lugar?.value ? ` (${b.lugar.value})` : "";
-          return `${i + 1}. [${b.tipo?.value || "?"}] ${b.nombre?.value || "?"}${l}${p}`;
+          const g = b.gira?.value && b.gira.value.toLowerCase() !== "no" ? ` | gira: ${b.gira.value}` : "";
+          const d = b.duracion?.value ? ` | ${b.duracion.value} min` : "";
+          const ar = b.artistas?.value ? ` | ${b.artistas.value} art.` : "";
+          return `${i + 1}. [${b.tipo?.value}] ${b.nombre?.value}${l ? ` (${l})` : ""}${p}${g}${d}${ar}`;
         }).join("\n");
         return res.json({ respuesta: `Eventos en la ontología:\n${lista}` });
       }
@@ -582,42 +629,82 @@ WHERE {
       }
 
       // ── INFO DE UN EVENTO ────────────────────────────────────
+      // ── PROPIEDAD ESPECÍFICA DE UN EVENTO ─────────────────────
+      // Detecta qué propiedad pide el usuario y busca el evento por nombre
+      case "PROP_EVENTO":
       case "INFO_EVENTO": {
-        const eIRI = extraerEntidad(consultaOriginal, "evento");
-        const aIRI = extraerEntidad(consultaOriginal, "artista");
-        let iri = eIRI;
-        // Si buscaron por artista, tomar su primer evento
-        if (!iri && aIRI) {
-          const tmp = await sparql(`${PREFIX}
-SELECT ?e WHERE { :${aIRI} :participaEnEvento ?e . } LIMIT 1`);
-          if (tmp.length) iri = iri2label(tmp[0].e.value);
+        const c2 = norm(consultaOriginal);
+
+        // 1. Detectar qué propiedad pide el usuario
+        let propiedadPedida = "info"; // por defecto: todo
+        if (/^lugar|lugar (de|del?|del? concierto)|donde (fue|se realizo|ocurrio)|en que lugar/.test(c2))
+          propiedadPedida = "lugar";
+        else if (/^gira|gira (de|del?)|a que gira|de que (gira|tour)/.test(c2))
+          propiedadPedida = "gira";
+        else if (/^canciones?|^setlist|canciones? (de|del?)|lista de canciones?|setlist (de|del?)/.test(c2))
+          propiedadPedida = "canciones";
+
+        // 2. Extraer nombre del evento eliminando la palabra clave
+        const nombreEvento = c2
+          .replace(/^lugar (de|del?)?|^gira (de|del?)?|^canciones? (de|del?)?|^setlist (de|del?)?|^lista de canciones? (de|del?)?/, "")
+          .replace(/lugar (del? )?(concierto|festival|gira|tour|evento) (de|del?)?/, "")
+          .replace(/gira (del? )?(concierto|festival|evento) (de|del?)?/, "")
+          .replace(/canciones? (del? )?(concierto|festival|gira|tour|evento) (de|del?)?/, "")
+          .replace(/informacion (del?|sobre el?|de la|sobre la) (concierto|festival|gira|tour|evento)?/, "")
+          .replace(/datos (del?|sobre el?) (concierto|festival|gira|tour|evento)?/, "")
+          .replace(/donde (fue|se realizo|ocurrio) (el|la)?/, "")
+          .replace(/a que (gira|tour) (pertenece|pertenecia|es|fue)?/, "")
+          .replace(/de que (gira|tour) (es|fue)?/, "")
+          .replace(/[?¿]/g, "").trim();
+
+        if (!nombreEvento || nombreEvento.length < 3) {
+          return res.json({ respuesta: "No reconocí el evento. Ejemplos: 'lugar de Noche Latina NY', 'gira del Vive Latino', 'canciones del Festival Andino'." });
         }
-        if (!iri) return res.json({ respuesta: "No reconocí el evento. Ejemplos: Vive Latino, Festival Andino, Noche Latina NY." });
+
+        // 3. Buscar el evento por nombre en texto libre
         const r = await sparql(`${PREFIX}
-SELECT ?nombre ?lugar ?publico ?duracion ?artistas ?gira ?lista ?espacioNombre
+SELECT ?nombre ?lugar ?gira ?lista
 WHERE {
-  :${iri} a ?tipo .
-  OPTIONAL { :${iri} :nombre              ?nombre . }
-  OPTIONAL { :${iri} :lugar               ?lugar . }
-  OPTIONAL { :${iri} :cantidadPublico     ?publico . }
-  OPTIONAL { :${iri} :duracion            ?duracion . }
-  OPTIONAL { :${iri} :cantidadDeArtistas  ?artistas . }
-  OPTIONAL { :${iri} :gira                ?gira . }
-  OPTIONAL { :${iri} :listaDeCanciones    ?lista . }
-  OPTIONAL { :${iri} :seRealizaEn ?esp . ?esp :nombre ?espacioNombre . }
-}`);
-        if (!r.length) return res.json({ respuesta: `No encontré información de ${iri}.` });
-        const b = r[0]; const p = [];
-        if (b.nombre?.value) p.push(`Nombre: ${b.nombre.value}`);
+  { ?e a :Concierto . } UNION { ?e a :Festival . } UNION { ?e a :GiraMusical . }
+  ?e :nombre ?nombre .
+  FILTER(CONTAINS(LCASE(STR(?nombre)), "${nombreEvento}"))
+  OPTIONAL { ?e :lugar             ?lugar . }
+  OPTIONAL { ?e :gira              ?gira . }
+  OPTIONAL { ?e :listaDeCanciones  ?lista . }
+} LIMIT 1`);
+
+        if (!r.length) {
+          return res.json({ respuesta: `No encontré ningún evento con el nombre "${nombreEvento}". Prueba con: Noche Latina NY, Vive Latino, Festival Andino, Concierto Soda Monumental, Shakira en MetLife, Tour de la Furia, Nevermind Tour.` });
+        }
+
+        const b = r[0];
+        const evNombre = b.nombre?.value || nombreEvento;
+
+        // 4. Devolver solo la propiedad pedida
+        if (propiedadPedida === "lugar") {
+          const val = b.lugar?.value;
+          return res.json({ respuesta: val ? val : `No hay datos de lugar para ${evNombre}.` });
+        }
+        if (propiedadPedida === "gira") {
+          const val = b.gira?.value;
+          return res.json({ respuesta: (val && val.toLowerCase() !== "no") ? val : `${evNombre} no pertenece a ninguna gira.` });
+        }
+        if (propiedadPedida === "canciones") {
+          const val = b.lista?.value;
+          return res.json({ respuesta: val ? val : `No hay lista de canciones para ${evNombre}.` });
+        }
+
+        // info completa
+        const p = [];
         if (b.lugar?.value) p.push(`Lugar: ${b.lugar.value}`);
-        if (b.espacioNombre?.value) p.push(`Recinto: ${b.espacioNombre.value}`);
-        if (b.publico?.value) p.push(`Público: ${parseInt(b.publico.value).toLocaleString()} asistentes`);
-        if (b.duracion?.value) p.push(`Duración: ${b.duracion.value} minutos`);
-        if (b.artistas?.value) p.push(`Cantidad de artistas: ${b.artistas.value}`);
         if (b.gira?.value && b.gira.value.toLowerCase() !== "no") p.push(`Gira: ${b.gira.value}`);
-        if (b.lista?.value) p.push(`Canciones destacadas: ${b.lista.value}`);
-        return res.json({ respuesta: p.join("\n") });
+        if (b.lista?.value) p.push(`Canciones: ${b.lista.value}`);
+        return res.json({
+          respuesta: `${evNombre}
+${p.join("\n")}`
+        });
       }
+
 
       // ── EVENTOS EN UN ESPACIO ────────────────────────────────
       case "EVENTOS_EN_ESPACIO": {
@@ -979,17 +1066,50 @@ SELECT ?titulo ?afinacion WHERE { :${cIRI} :afinacion ?afinacion . OPTIONAL { :$
       case "DURACION": {
         const cIRI = extraerEntidad(consultaOriginal, "cancion");
         const eIRI = extraerEntidad(consultaOriginal, "evento");
-        const iri = cIRI || eIRI;
-        if (!iri) return res.json({ respuesta: "No reconocí el elemento. Prueba con el nombre de una canción o concierto." });
-        const r = await sparql(`${PREFIX}
-SELECT ?nombre ?duracion WHERE {
-  :${iri} :duracion ?duracion .
-  OPTIONAL { :${iri} :titulo ?nombre . }
-  OPTIONAL { :${iri} :nombre ?nombre . }
+        const gIRI = extraerEntidad(consultaOriginal, "gira");
+
+        // Intento 1: cancion por IRI del mapa
+        if (cIRI) {
+          const r = await sparql(`${PREFIX}
+SELECT ?titulo ?duracion WHERE {
+  :${cIRI} a :Cancion ; :duracion ?duracion .
+  OPTIONAL { :${cIRI} :titulo ?titulo . }
 }`);
-        if (!r.length) return res.json({ respuesta: `No encontré la duración de ${iri}.` });
-        const b = r[0];
-        return res.json({ respuesta: `${b.nombre?.value || iri} tiene una duración de ${b.duracion.value} minutos.` });
+          if (r.length) {
+            const b = r[0];
+            return res.json({ respuesta: `"${b.titulo?.value || cIRI}" tiene una duración de ${b.duracion.value} segundos.` });
+          }
+        }
+
+        // Intento 2: evento/gira por IRI del mapa
+        const eventoIRI = eIRI || gIRI;
+        if (eventoIRI) {
+          const r = await sparql(`${PREFIX}
+SELECT ?nombre ?duracion WHERE {
+  :${eventoIRI} :duracion ?duracion .
+  OPTIONAL { :${eventoIRI} :nombre ?nombre . }
+}`);
+          if (r.length) {
+            const b = r[0];
+            return res.json({ respuesta: `${b.nombre?.value || eventoIRI} tiene una duración de ${b.duracion.value} minutos.` });
+          }
+        }
+
+        // Intento 3: buscar por texto libre en nombre del evento
+        const termino = norm(consultaOriginal)
+          .replace(/duracion|cuanto dura|cuanto duro|del?|[?¿]/g, "").trim();
+        const r3 = await sparql(`${PREFIX}
+SELECT ?nombre ?duracion WHERE {
+  { ?e a :Concierto . } UNION { ?e a :Festival . } UNION { ?e a :GiraMusical . }
+  ?e :nombre ?nombre ; :duracion ?duracion .
+  FILTER(CONTAINS(LCASE(STR(?nombre)), "${termino}"))
+} LIMIT 1`);
+        if (r3.length) {
+          const b = r3[0];
+          return res.json({ respuesta: `${b.nombre.value} tiene una duración de ${b.duracion.value} minutos.` });
+        }
+
+        return res.json({ respuesta: `No encontré la duración. Prueba: "duración del Vive Latino" o "duración de Smells Like Teen Spirit".` });
       }
 
       // ── LISTAR ARTISTAS / CANCIONES ──────────────────────────
