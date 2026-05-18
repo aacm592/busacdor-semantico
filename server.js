@@ -60,7 +60,7 @@ const PROPERTY_ALIASES = [
   { key: "duracion", patterns: ["duracion", "cuanto dura", "cuanto duro", "largo", "minutos", "segundos"], props: ["duracion", "duracionCancion", "duracionAlbum", "duracionEvento"] },
   { key: "tempo", patterns: ["tempo", "bpm", "velocidad", "ritmo rapido", "ritmo lento"], props: ["tempoBPM"] },
   { key: "afinacion", patterns: ["afinacion", "tono", "tonalidad"], props: ["afinacion"] },
-  { key: "vestimenta", patterns: ["vestimenta", "ropa", "vestuario", "como viste", "que usa"], props: ["vestimentaPrincipal", "vestimentaComun", "vestimentaFolclorica"] },
+  { key: "vestimenta", patterns: ["vestimenta", "vestimenta comun", "vestimenta folklorica", "ropa", "vestuario", "como viste", "que usa", "como se viste"], props: ["vestimentaPrincipal", "vestimentaComun", "vestimentaFolclorica"] },
   { key: "popularidad", patterns: ["popularidad", "exito", "hits", "ranking"], props: ["popularidad", "numeroHits"] },
   { key: "fecha", patterns: ["fecha", "anio", "ano", "lanzamiento", "fundacion", "cuando salio", "cuando fue", "cuando se fundo"], props: ["fecha", "anioLanzamiento", "fechaFundacion", "fechaFundacionGrupo", "anioFundacion"] },
   { key: "tipo", patterns: ["tipo", "clase", "categoria", "rol"], props: ["tipo", "tipoCancion", "tipoLanzamiento", "rolArtista", "categoria"] },
@@ -375,7 +375,7 @@ function detectRelationIntent(query, entity) {
   if (/\bartista|artistas|grupo|grupos|bandas|cantantes\b/.test(q) && hasType(entity, CLASS_GROUPS.genero)) return "artistsByGenre";
   if (/\balbum|albumes|discos\b/.test(q) && hasType(entity, CLASS_GROUPS.genero)) return "albumsByGenre";
   if (/\binfluencia|influenciado|influencias|deriva|viene de\b/.test(q) && hasType(entity, CLASS_GROUPS.genero)) return "genreInfluences";
-  if (/\bcultural|elemento|danza|vestimenta|asociado\b/.test(q) && hasType(entity, CLASS_GROUPS.genero)) return "culturalElementsOfGenre";
+  if (/\bcultural|elemento|danza|asociado\b/.test(q) && hasType(entity, CLASS_GROUPS.genero)) return "culturalElementsOfGenre";
   if (/\bcancion|canciones|tema|temas\b/.test(q) && hasType(entity, CLASS_GROUPS.artista)) return "songsByAgent";
   if (/\balbum|albumes|disco|discografia\b/.test(q) && hasType(entity, CLASS_GROUPS.artista)) return "albumsByAgent";
   if (/\bgenero|generos\b/.test(q) && hasType(entity, CLASS_GROUPS.artista)) return "genresByAgent";
