@@ -2,386 +2,755 @@
 <html lang="es">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Buscador Semántico Musical</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OntoCancion Search</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-soft: #f0f4f5;
+      --text: #172026;
+      --muted: #65717b;
+      --line: #dce3e8;
+      --blue: #1d4ed8;
+      --teal: #087f8c;
+      --green: #1f7a4d;
+      --amber: #a16207;
+      --red: #b42318;
+      --shadow: 0 18px 44px rgba(23, 32, 38, 0.08);
+    }
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #ffffff;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            min-height: 100vh;
-            padding-top: 80px;
-        }
+    * {
+      box-sizing: border-box;
+    }
 
-        .contenedor {
-            width: 100%;
-            max-width: 900px;
-            text-align: center;
-            padding: 20px;
-        }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--text);
+      background:
+        linear-gradient(120deg, rgba(8, 127, 140, 0.08), transparent 32%),
+        linear-gradient(240deg, rgba(161, 98, 7, 0.08), transparent 34%),
+        var(--bg);
+    }
 
-        .logo {
-            font-size: 60px;
-            font-weight: bold;
-            margin-bottom: 40px;
-        }
+    button,
+    input {
+      font: inherit;
+    }
 
-        .logo span:nth-child(1) {
-            color: #4285F4;
-        }
+    .app {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 44px;
+    }
 
-        .logo span:nth-child(2) {
-            color: #EA4335;
-        }
+    .app.home {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 28px 0;
+    }
 
-        .logo span:nth-child(3) {
-            color: #FBBC05;
-        }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
 
-        .logo span:nth-child(4) {
-            color: #4285F4;
-        }
+    .app.home .topbar {
+      justify-content: center;
+      margin-bottom: 30px;
+    }
 
-        .logo span:nth-child(5) {
-            color: #34A853;
-        }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
 
-        .logo span:nth-child(6) {
-            color: #EA4335;
-        }
+    .app.home .brand {
+      justify-content: center;
+      text-align: center;
+    }
 
-        .barra-busqueda {
-            display: flex;
-            align-items: center;
-            width: 100%;
-            border: 1px solid #dcdcdc;
-            border-radius: 30px;
-            padding: 10px 20px;
-            box-shadow: 0 1px 6px rgba(32, 33, 36, .28);
-        }
+    .google-logo {
+      margin: 0;
+      font-size: clamp(34px, 5vw, 58px);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
 
-        .barra-busqueda:hover {
-            box-shadow: 0 1px 10px rgba(32, 33, 36, .40);
-        }
+    .app:not(.home) .google-logo {
+      font-size: 34px;
+    }
 
-        input {
-            flex: 1;
-            border: none;
-            outline: none;
-            font-size: 18px;
-            padding: 10px;
-        }
+    .google-logo span:nth-child(1),
+    .google-logo span:nth-child(4),
+    .google-logo span:nth-child(6) {
+      color: #4285f4;
+    }
 
-        button {
-            background: #4285F4;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 20px;
-            cursor: pointer;
-            font-size: 16px;
-            transition: 0.2s;
-        }
+    .google-logo span:nth-child(2),
+    .google-logo span:nth-child(7) {
+      color: #ea4335;
+    }
 
-        button:hover {
-            background: #3367d6;
-        }
+    .google-logo span:nth-child(3) {
+      color: #fbbc05;
+    }
 
-        button:disabled {
-            background: #a8c4f5;
-            cursor: not-allowed;
-        }
+    .google-logo span:nth-child(5) {
+      color: #34a853;
+    }
 
-        /* RESULTADO PRINCIPAL */
-        #resultados {
-            margin-top: 40px;
-            text-align: left;
-        }
+    .google-logo span:nth-child(8) {
+      color: #202124;
+    }
 
-        .resultado {
-            padding: 24px;
-            border: 1px solid #e0e0e0;
-            background: #fafafa;
-            border-radius: 12px;
-            margin-bottom: 15px;
-        }
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
 
-        .resultado h3 {
-            color: #1a0dab;
-            margin-bottom: 14px;
-            font-size: 17px;
-        }
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+      padding: 7px 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
 
-        /* Texto de respuesta — soporta saltos de línea */
-        .respuesta-texto {
-            color: #3c4043;
-            font-size: 15px;
-            line-height: 1.75;
-            white-space: pre-line;
-            /* respeta \n del servidor */
-        }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
 
-        /* Líneas numeradas dentro de la respuesta */
-        .respuesta-texto .linea {
-            display: flex;
-            gap: 10px;
-            padding: 5px 0;
-            border-bottom: 1px solid #f0f0f0;
-        }
+    .dot.ok {
+      background: var(--green);
+    }
 
-        .respuesta-texto .linea:last-child {
-            border-bottom: none;
-        }
+    .dot.fail {
+      background: var(--red);
+    }
 
-        .respuesta-texto .num {
-            color: #4285F4;
-            font-weight: bold;
-            min-width: 22px;
-        }
+    .search-panel {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow);
+    }
 
-        /* Estado cargando */
-        .cargando {
-            color: #5f6368;
-            font-style: italic;
-            padding: 20px 0;
-            text-align: center;
-        }
+    .app.home .search-panel {
+      width: min(760px, 100%);
+      margin: 0 auto;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      padding: 0;
+    }
 
-        /* EJEMPLOS */
-        .ejemplos {
-            margin-top: 30px;
-            text-align: left;
-            background: #f8f9fa;
-            padding: 20px 24px;
-            border-radius: 12px;
-        }
+    .search-row {
+      display: grid;
+      grid-template-columns: 1fr 48px;
+      gap: 10px;
+    }
 
-        .ejemplos h3 {
-            margin-bottom: 14px;
-            color: #202124;
-            font-size: 15px;
-        }
+    .search-input {
+      width: 100%;
+      min-height: 52px;
+      padding: 0 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      outline: none;
+      background: #fff;
+      color: var(--text);
+      font-size: 17px;
+    }
 
-        .ejemplos ul {
-            padding-left: 20px;
-            columns: 2;
-        }
+    .search-input:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 4px rgba(8, 127, 140, 0.12);
+    }
 
-        .ejemplos li {
-            margin-bottom: 9px;
-            color: #1a0dab;
-            cursor: pointer;
-            font-size: 14px;
-            list-style: disc;
-        }
+    .icon-button {
+      display: grid;
+      place-items: center;
+      min-height: 52px;
+      border: 0;
+      border-radius: 8px;
+      color: #fff;
+      background: var(--blue);
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
 
-        .ejemplos li:hover {
-            text-decoration: underline;
-        }
+    .icon-button:hover {
+      background: #173ea8;
+      transform: translateY(-1px);
+    }
 
-        /* Error */
-        .error-msg {
-            color: #c62828;
-            font-size: 14px;
-            margin-top: 6px;
-        }
-    </style>
+    .icon-button:disabled {
+      background: #9aa8c7;
+      cursor: wait;
+      transform: none;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .suggestion-title {
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: #fff;
+      color: #26323a;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .chip:hover {
+      border-color: var(--teal);
+      color: var(--teal);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 18px;
+      margin-top: 18px;
+      align-items: start;
+    }
+
+    .app.home .layout {
+      display: none;
+    }
+
+    .side,
+    .main {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.88);
+    }
+
+    .side {
+      padding: 16px;
+    }
+
+    .side h2,
+    .main h2 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: #2b3942;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    .domain-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .domain {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 38px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: var(--surface-soft);
+      color: #2f3b43;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .domain:hover {
+      border-color: var(--teal);
+    }
+
+    .domain svg {
+      color: var(--teal);
+      flex: 0 0 auto;
+    }
+
+    .main {
+      min-height: 420px;
+      padding: 18px;
+    }
+
+    .answer {
+      border-left: 4px solid var(--teal);
+      padding: 12px 14px;
+      border-radius: 6px;
+      background: #eef8f8;
+      line-height: 1.55;
+    }
+
+    .answer strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .entities {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .entity {
+      border: 1px solid #c6d9dd;
+      border-radius: 999px;
+      padding: 7px 10px;
+      background: #f7fbfc;
+      color: #24535a;
+      font-size: 13px;
+    }
+
+    .results {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .result {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fff;
+    }
+
+    .result-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .result h3 {
+      margin: 0;
+      font-size: 17px;
+      color: #0f3b78;
+    }
+
+    .type {
+      flex: 0 0 auto;
+      border-radius: 999px;
+      padding: 4px 8px;
+      background: #eef2ff;
+      color: #334ea0;
+      font-size: 12px;
+    }
+
+    .iri {
+      margin-top: 5px;
+      color: var(--muted);
+      font-family: Consolas, Monaco, monospace;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .summary {
+      margin: 10px 0 0;
+      color: #3a4851;
+      line-height: 1.5;
+    }
+
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .fact {
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #f7f8fa;
+      min-width: 0;
+    }
+
+    .fact span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .fact b {
+      display: block;
+      margin-top: 3px;
+      font-size: 14px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    details {
+      margin-top: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfd;
+    }
+
+    summary {
+      cursor: pointer;
+      padding: 11px 13px;
+      color: #30404a;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    pre {
+      margin: 0;
+      padding: 0 13px 13px;
+      overflow: auto;
+      color: #1f2933;
+      white-space: pre-wrap;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .empty {
+      display: grid;
+      place-items: center;
+      min-height: 320px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .loader {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border: 3px solid #c7d2fe;
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @media (max-width: 820px) {
+      .app {
+        width: min(100% - 20px, 720px);
+        padding-top: 18px;
+      }
+
+      .topbar,
+      .result-head {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .status {
+        white-space: normal;
+      }
+
+      .google-logo {
+        white-space: normal;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .side {
+        order: 2;
+      }
+
+      .main {
+        order: 1;
+      }
+    }
+  </style>
 </head>
 
 <body>
-    <div class="contenedor">
-
-        <div class="logo">
-            <span>O</span><span>n</span><span>t</span><span>o</span><span>M</span><span>usic</span>
+  <div class="app home" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div>
+          <div class="google-logo" aria-label="OntoMusic">
+            <span>O</span><span>n</span><span>t</span><span>o</span><span>M</span><span>u</span><span>s</span><span>ic</span>
+          </div>
         </div>
+      </div>
+    </header>
 
-        <!-- BUSCADOR -->
-        <div class="barra-busqueda">
-            <input type="text" id="valor" placeholder="Ejemplo: canciones del género pop">
-            <button id="btnBuscar" onclick="buscar()">Buscar</button>
+    <section class="search-panel">
+      <form class="search-row" id="searchForm">
+        <input class="search-input" id="query" type="search" autocomplete="off"
+          placeholder="Pregunta sobre canciones, artistas, generos, eventos o premios">
+        <button class="icon-button" id="searchButton" type="submit" title="Buscar" aria-label="Buscar">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M10.8 18.2a7.4 7.4 0 1 1 0-14.8 7.4 7.4 0 0 1 0 14.8Z" stroke="currentColor"
+              stroke-width="2" />
+            <path d="m16.2 16.2 4.3 4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+      </form>
+      <p class="suggestion-title">Preguntas sugeridas</p>
+      <div class="chips" id="examples"></div>
+    </section>
+
+    <section class="layout">
+      <aside class="side">
+        <h2>Dominios</h2>
+        <div class="domain-grid" id="domains"></div>
+      </aside>
+
+      <main class="main" id="output">
+        <div class="empty">
+          <div>
+            <div class="loader" aria-hidden="true"></div>
+            <p>Cargando catalogo semantico...</p>
+          </div>
         </div>
+      </main>
+    </section>
+  </div>
 
-        <!-- EJEMPLOS CLICKEABLES -->
-        <div class="ejemplos">
-            <h3>Ejemplos de búsqueda — haz clic para probar</h3>
-            <ul id="listaEjemplos">
-                <li onclick="buscarEjemplo(this)">canciones del género pop</li>
-                <li onclick="buscarEjemplo(this)">canciones del género grunge</li>
-                <li onclick="buscarEjemplo(this)">canciones del género rock latino</li>
-                <li onclick="buscarEjemplo(this)">canciones de Metallica</li>
-                <li onclick="buscarEjemplo(this)">canciones de Nirvana</li>
-                <li onclick="buscarEjemplo(this)">canciones de Soda Stereo</li>
-                <li onclick="buscarEjemplo(this)">álbumes de Bad Bunny</li>
-                <li onclick="buscarEjemplo(this)">álbumes de Taylor Swift</li>
-                <li onclick="buscarEjemplo(this)">de dónde es Shakira</li>
-                <li onclick="buscarEjemplo(this)">concierto con más público</li>
-                <li onclick="buscarEjemplo(this)">quién compuso De Música Ligera</li>
-                <li onclick="buscarEjemplo(this)">vestimenta del género jazz</li>
-                <li onclick="buscarEjemplo(this)">productora con más artistas</li>
-                <li onclick="buscarEjemplo(this)">todos los géneros</li>
-            </ul>
-        </div>
+  <script>
+    const API = "";
+    const examples = [
+      "Que sabes de Soda Stereo",
+      "Que canciones canta Shakira",
+      "Cuales son los albumes de Bad Bunny",
+      "De donde es Shakira",
+      "Quien compuso De Musica Ligera",
+      "Que genero tiene Smells Like Teen Spirit",
+      "Que artistas pertenecen al genero Grunge",
+      "Que canciones hay en el album Cancion Animal",
+      "Donde fue Shakira en MetLife",
+      "Que eventos hubo en Teatro Colon",
+      "Cual fue el concierto con mas publico",
+      "Que canciones tienen tempo mayor a 180 BPM",
+      "Que premios tiene Nirvana",
+      "Como es la vestimenta del genero Jazz",
+      "Que productora tiene mas artistas"
+    ];
 
-        <!-- RESULTADOS -->
-        <div id="resultados"></div>
+    const domains = [
+      ["Canciones", "muestrame todas las canciones"],
+      ["Singles", "listar singles"],
+      ["Artistas", "listar artistas y grupos"],
+      ["Grupos", "listar grupos musicales"],
+      ["Albumes", "que albumes hay registrados"],
+      ["Generos", "cuales generos musicales existen"],
+      ["Subgeneros", "listar subgeneros"],
+      ["Eventos", "mostrar eventos y conciertos"],
+      ["Conciertos", "listar conciertos"],
+      ["Festivales", "listar festivales"],
+      ["Giras", "listar giras"],
+      ["Espacios", "que recintos musicales hay"],
+      ["Productoras", "listar productoras"],
+      ["Sellos", "listar sellos discograficos"],
+      ["Plataformas", "listar plataformas de streaming"],
+      ["Elementos culturales", "listar elementos culturales"],
+      ["Premios", "listar premios y reconocimientos"]
+    ];
 
-    </div>
+    const appEl = document.getElementById("app");
+    const form = document.getElementById("searchForm");
+    const input = document.getElementById("query");
+    const output = document.getElementById("output");
+    const searchButton = document.getElementById("searchButton");
 
-    <script>
-        const SERVIDOR = "http://localhost:3000";
+    document.getElementById("examples").innerHTML = examples.map((item) =>
+      `<button class="chip" type="button" data-query="${escAttr(item)}">${esc(item)}</button>`
+    ).join("");
 
-        // Clic en ejemplo → rellena el input y busca
-        function buscarEjemplo(el) {
-            document.getElementById("valor").value = el.textContent;
-            buscar();
-        }
+    document.getElementById("domains").innerHTML = domains.map(([label, query]) => `
+      <button class="domain" type="button" data-query="${escAttr(query)}">
+        <span>${esc(label)}</span>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M8 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" />
+        </svg>
+      </button>
+    `).join("");
 
-        async function buscar() {
-            const valor = document.getElementById("valor").value.trim();
-            const div = document.getElementById("resultados");
-            const btn = document.getElementById("btnBuscar");
+    document.addEventListener("click", (event) => {
+      const trigger = event.target.closest("[data-query]");
+      if (!trigger) return;
+      input.value = trigger.dataset.query;
+      runSearch(trigger.dataset.query);
+    });
 
-            div.innerHTML = "";
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      runSearch(input.value);
+    });
 
-            if (!valor) {
-                div.innerHTML = `<div class="resultado"><h3>Consulta vacía</h3><p class="respuesta-texto">Escribe algo para buscar.</p></div>`;
-                return;
-            }
+    async function boot() {
+      try {
+        const response = await fetch(`${API}/api/status`);
+        const data = await response.json();
+        if (!data.ok) throw new Error(data.error || "Fuseki no disponible");
+        renderIdle();
+      } catch (error) {
+        appEl.classList.remove("home");
+        output.innerHTML = `
+          <div class="answer">
+            <strong>No se pudo leer la ontologia.</strong>
+            <span>${esc(error.message)}</span>
+          </div>
+          <div class="results">
+            <div class="result">
+              <h3>Revisa el servidor</h3>
+              <p class="summary">Node debe estar activo y Fuseki debe exponer el dataset en <b>http://localhost:3030/OntologiaMusica/query</b>.</p>
+            </div>
+          </div>`;
+      }
+    }
 
-            // Estado cargando
-            div.innerHTML = `<p class="cargando">Buscando en la ontología...</p>`;
-            btn.disabled = true;
-
-            const url = `${SERVIDOR}/buscar?consulta=${encodeURIComponent(valor)}`;
-
-            try {
-                const res = await fetch(url);
-                const data = await res.json();
-                btn.disabled = false;
-
-                // El servidor devuelve { respuesta: "texto con \n" }
-                if (data && data.respuesta !== undefined) {
-                    renderRespuesta(valor, data.respuesta, div);
-                    return;
-                }
-
-                // Compatibilidad: si por algún caso llega array legacy
-                if (Array.isArray(data)) {
-                    if (!data.length) {
-                        div.innerHTML = `<div class="resultado"><h3>Sin resultados</h3><p class="respuesta-texto">No se encontró información para "${valor}".</p></div>`;
-                        return;
-                    }
-                    renderArray(data, div);
-                    return;
-                }
-
-                div.innerHTML = `<div class="resultado"><h3>Respuesta inesperada</h3><p class="respuesta-texto">${JSON.stringify(data)}</p></div>`;
-
-            } catch (err) {
-                btn.disabled = false;
-                console.error(err);
-                div.innerHTML = `
-        <div class="resultado">
-          <h3>Error de conexión</h3>
-          <p class="error-msg">No se pudo conectar con el servidor Node.js.</p>
-          <p class="respuesta-texto" style="margin-top:10px;">
-            • Verifica que Node.js esté ejecutándose (<code>node server.js</code>)<br>
-            • Abre el buscador desde <strong>http://localhost:3000</strong>, no desde el explorador de archivos<br>
-            • Verifica que Fuseki esté activo en el puerto 3030
-          </p>
+    function renderIdle() {
+      output.innerHTML = `
+        <h2>Busqueda</h2>
+        <div class="empty">
+          <p>Haz una pregunta o elige una consulta sugerida.</p>
         </div>`;
-            }
-        }
+    }
 
-        // Renderiza { respuesta: "texto\n1. x\n2. y" } de forma visual
-        function renderRespuesta(consulta, texto, div) {
-            const lineas = texto.split("\n").filter(l => l.trim() !== "");
+    async function runSearch(rawQuery) {
+      const query = rawQuery.trim();
+      if (!query) {
+        renderIdle();
+        return;
+      }
 
-            // Primera línea = título/descripción
-            const titulo = lineas[0];
-            const resto = lineas.slice(1);
+      searchButton.disabled = true;
+      appEl.classList.remove("home");
+      output.innerHTML = `
+        <h2>Busqueda</h2>
+        <div class="empty">
+          <div>
+            <div class="loader" aria-hidden="true"></div>
+            <p>Consultando Fuseki...</p>
+          </div>
+        </div>`;
 
-            // Detectar si las líneas son items numerados
-            const esLista = resto.length > 0 && /^\d+\./.test(resto[0]);
+      try {
+        const response = await fetch(`${API}/api/search?q=${encodeURIComponent(query)}`);
+        const data = await response.json();
+        renderSearch(data);
+      } catch (error) {
+        output.innerHTML = `
+          <h2>Error</h2>
+          <div class="answer">
+            <strong>No se pudo completar la busqueda.</strong>
+            <span>${esc(error.message)}</span>
+          </div>`;
+      } finally {
+        searchButton.disabled = false;
+      }
+    }
 
-            let html = `<div class="resultado"><h3>${escHtml(consulta)}</h3>`;
+    function renderSearch(data) {
+      const entities = (data.entities || []).slice(0, 6).map((entity) => `
+        <button class="entity" type="button" data-query="${escAttr(entity.label)}">
+          ${esc(entity.label)} · ${esc(entity.types?.[0] || "Recurso")}
+        </button>
+      `).join("");
 
-            if (resto.length === 0) {
-                // Solo una línea → respuesta directa
-                html += `<p class="respuesta-texto">${escHtml(titulo)}</p>`;
-            } else {
-                html += `<p class="respuesta-texto" style="margin-bottom:14px;">${escHtml(titulo)}</p>`;
+      const results = (data.results || []).map(renderResult).join("");
 
-                if (esLista) {
-                    html += `<div class="respuesta-texto">`;
-                    resto.forEach(l => {
-                        const match = l.match(/^(\d+)\.\s+(.+)$/);
-                        if (match) {
-                            html += `<div class="linea"><span class="num">${match[1]}.</span><span>${escHtml(match[2])}</span></div>`;
-                        } else {
-                            html += `<div class="linea"><span>${escHtml(l)}</span></div>`;
-                        }
-                    });
-                    html += `</div>`;
-                } else {
-                    // Líneas de info (clave: valor)
-                    html += `<div class="respuesta-texto">`;
-                    resto.forEach(l => {
-                        const idx = l.indexOf(":");
-                        if (idx > 0) {
-                            const clave = l.substring(0, idx).trim();
-                            const val = l.substring(idx + 1).trim();
-                            html += `<div class="linea"><span class="num" style="min-width:130px;color:#5f6368;font-weight:normal;">${escHtml(clave)}</span><span>${escHtml(val)}</span></div>`;
-                        } else {
-                            html += `<div class="linea"><span>${escHtml(l)}</span></div>`;
-                        }
-                    });
-                    html += `</div>`;
-                }
-            }
+      output.innerHTML = `
+        <h2>Respuesta</h2>
+        <div class="answer">
+          <strong>${esc(data.query || input.value)}</strong>
+          <span>${esc(data.answer || "Sin respuesta.")}</span>
+        </div>
+        ${entities ? `<div class="entities">${entities}</div>` : ""}
+        <div class="results">${results || emptyResult(data.query || input.value)}</div>
+      `;
+    }
 
-            html += `</div>`;
-            div.innerHTML = html;
-        }
+    function renderResult(item) {
+      const facts = (item.facts || []).filter((fact) => fact.value).map((fact) => `
+        <div class="fact">
+          <span>${esc(fact.property)}</span>
+          <b>${esc(fact.value)}</b>
+        </div>
+      `).join("");
 
-        // Compatibilidad con respuestas array (formato antiguo)
-        function renderArray(data, div) {
-            let html = `<div class="resultado"><h3>Resultados</h3><div class="respuesta-texto">`;
-            data.forEach((item, i) => {
-                const vals = Object.values(item).map(v => {
-                    let s = v.value;
-                    if (s.includes("#")) s = s.split("#")[1];
-                    return s;
-                });
-                html += `<div class="linea"><span class="num">${i + 1}.</span><span>${escHtml(vals.join(" — "))}</span></div>`;
-            });
-            html += `</div></div>`;
-            div.innerHTML = html;
-        }
+      return `
+        <article class="result">
+          <div class="result-head">
+            <div>
+              <h3>${esc(item.title || "Resultado")}</h3>
+              ${item.iri ? `<div class="iri">${esc(compact(item.iri))}</div>` : ""}
+            </div>
+            <span class="type">${esc(item.type || "Recurso")}</span>
+          </div>
+          ${item.summary ? `<p class="summary">${esc(item.summary)}</p>` : ""}
+          ${facts ? `<div class="facts">${facts}</div>` : ""}
+        </article>
+      `;
+    }
 
-        function escHtml(str) {
-            return String(str)
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;");
-        }
+    function emptyResult(query) {
+      return `
+        <article class="result">
+          <h3>Sin resultados</h3>
+          <p class="summary">No hay coincidencias para "${esc(query)}" en la ontologia cargada.</p>
+        </article>`;
+    }
 
-        // Enter para buscar
-        document.getElementById("valor").addEventListener("keypress", e => {
-            if (e.key === "Enter") buscar();
-        });
-    </script>
+    function compact(value) {
+      return String(value).replace("http://www.semanticweb.org/sarai/ontologies/2026/3/musica#", ":");
+    }
 
+    function esc(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escAttr(value) {
+      return esc(value).replace(/'/g, "&#039;");
+    }
+
+    boot();
+  </script>
 </body>
 
 </html>

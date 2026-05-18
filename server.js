@@ -6,1162 +6,1201 @@ import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
+
 app.use(cors());
 app.use(express.json());
 app.use(express.static(__dirname));
 
-const PORT = 3000;
-const FUSEKI_URL = "http://localhost:3030/OntologiaMusica/query";
+const PORT = Number(process.env.PORT || 3000);
+const FUSEKI_URL = process.env.FUSEKI_URL || "http://localhost:3030/OntologiaMusica/query";
+const NS = "http://www.semanticweb.org/sarai/ontologies/2026/3/musica#";
 
 const PREFIX = `
 PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
-PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-PREFIX :     <http://www.semanticweb.org/sarai/ontologies/2026/3/musica#>
+PREFIX owl:  <http://www.w3.org/2002/07/owl#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+PREFIX :     <${NS}>
 `;
 
-// ═══════════════════════════════════════════════════════════════
-// MAPAS  nombre natural → IRI
-// ═══════════════════════════════════════════════════════════════
-const ARTISTAS_MAP = {
-  "andrea echeverri": "AndreaEcheverri", "arturo marquez": "ArturoMarquez",
-  "astor piazzolla": "AstorPiazzolla", "bad bunny": "BadBunny", "badbunny": "BadBunny",
-  "bruce springsteen": "BruceSpringsteen", "carlos vives": "CarlosVives",
-  "celia cruz": "CeliaCruz", "charly garcia": "CharlyGarcia",
-  "chuck berry": "ChuckBerry", "chuckberry": "ChuckBerry", "david lebon": "DavidLebon",
-  "gustavo cerati": "GustavoCerati", "hector lavoe": "HectorLavoe",
-  "joao gilberto": "JoaoGilberto", "juan luis guerra": "JuanLuisGuerra",
-  "juanes": "Juanes", "karol g": "KarolG", "karolg": "KarolG",
-  "luis miguel": "LuisMiguel", "luismiguel": "LuisMiguel",
-  "luzmila carpio": "LuzmilaCarpio", "marciano cantero": "MarcianoCantero",
-  "mon laferte": "MonLaferte", "natalia lafourcade": "NataliaLafourcade",
-  "pedro aznar": "PedroAznar", "ruben albarran": "RubenAlbarran",
-  "selena": "Selena", "shakira": "Shakira", "taylor swift": "TaylorSwift",
-  "taylorswift": "TaylorSwift", "the weeknd": "TheWeeknd", "theweeknd": "TheWeeknd",
-  "weeknd": "TheWeeknd", "vicente fernandez": "VicenteFernandez",
-  "john denver": "jhonnDenver", "johnny denver": "jhonnDenver",
-  "aterciopelados": "Aterciopelados", "cafe tacvba": "CafeTacvba", "cafetacvba": "CafeTacvba",
-  "enanitos verdes": "EnanitosVerdes", "imagine dragons": "ImagineDragons",
-  "imaginedragons": "ImagineDragons", "los kjarkas": "LosKjarkas", "kjarkas": "LosKjarkas",
-  "metallica": "Metallica", "nirvana": "Nirvana",
-  "orquesta sinfonica latinoamericana": "OrquestaSinfonicaLatinoamericana",
-  "seru giran": "SeruGiran", "serugiran": "SeruGiran",
-  "soda stereo": "SodaStereo", "sodastereo": "SodaStereo",
+const STOPWORDS = new Set([
+  "a", "al", "algo", "con", "cual", "cuales", "cuando", "cuentame", "dame", "de", "del", "dime", "donde",
+  "el", "en", "entre", "es", "esta", "estan", "hay", "la", "las", "lo", "los",
+  "mas", "me", "mi", "muestra", "muestrame", "para", "por", "que", "quien", "quienes", "se", "sobre",
+  "su", "sus", "tiene", "tienen", "todos", "todas", "un", "una", "y"
+]);
+
+const CLASS_GROUPS = {
+  cancion: ["Cancion", "Single", "Sencillo"],
+  single: ["Single", "Sencillo"],
+  album: ["Album", "LargaDuracion", "ReproduccionExtendida"],
+  artista: ["Artista", "GrupoMusical"],
+  grupo: ["GrupoMusical"],
+  genero: ["GeneroMusical", "Subgenero"],
+  subgenero: ["Subgenero"],
+  evento: ["EventoMusical", "Evento", "Concierto", "Festival", "GiraMusical", "Ensayo"],
+  concierto: ["Concierto"],
+  festival: ["Festival"],
+  gira: ["GiraMusical"],
+  espacio: ["EspacioMusical"],
+  productora: ["Productora", "SelloDiscografico", "Organizacion", "PlataformasStreaming"],
+  organizacion: ["Organizacion", "Productora", "SelloDiscografico", "PlataformasStreaming"],
+  sello: ["SelloDiscografico"],
+  plataforma: ["PlataformasStreaming"],
+  reconocimiento: ["Reconocimiento"],
+  elemento: ["ElementoCultural"]
 };
 
-const GENEROS_MAP = {
-  "bachata": "Bachata", "bolero": "Bolero", "bossa nova": "BossaNova", "bossanova": "BossaNova",
-  "country": "Country", "cumbia": "Cumbia", "folklore andino": "FolkloreAndino",
-  "folkloreandino": "FolkloreAndino", "folklore": "FolkloreAndino", "grunge": "Grunge",
-  "guaguanco": "Guaguanco", "heavy metal": "HeavyMetal", "heavymetal": "HeavyMetal",
-  "metal": "HeavyMetal", "jazz": "Jazz", "pop": "Pop", "pop latino": "PopLatino",
-  "poplatino": "PopLatino", "ranchera": "Ranchera", "reggaeton": "Reggaeton",
-  "rock alternativo": "RockAlternativo", "rockalternativo": "RockAlternativo",
-  "rock and roll": "RockAndRoll", "rockandroll": "RockAndRoll", "rock & roll": "RockAndRoll",
-  "rock latino": "RockLatino", "rocklatino": "RockLatino",
-  "rock progresivo": "RockProgresivo", "rockprogresivo": "RockProgresivo",
-  "salsa": "Salsa", "sinfonico": "Sinfonico", "sinfónico": "Sinfonico", "tango": "Tango",
-};
+const PROPERTY_ALIASES = [
+  { key: "pais", patterns: ["pais", "pais de origen", "de donde es", "de que pais", "nacionalidad", "procedencia"], props: ["paisOrigen", "pais"] },
+  { key: "origen", patterns: ["origen", "de donde viene", "surgio", "surgio", "nacio", "epoca", "decada"], props: ["origen", "origenGeografico", "epoca"] },
+  { key: "ubicacion", patterns: ["ciudad", "ubicacion", "donde queda", "donde esta", "localizacion", "lugar"], props: ["ciudad", "pais", "lugar"] },
+  { key: "capacidad", patterns: ["capacidad", "aforo", "personas caben", "cuanta gente", "cuantas personas"], props: ["capacidad"] },
+  { key: "publico", patterns: ["publico", "asistentes", "audiencia", "gente asistio"], props: ["cantidadPublico", "cantidadDeArtistas"] },
+  { key: "duracion", patterns: ["duracion", "cuanto dura", "cuanto duro", "largo", "minutos", "segundos"], props: ["duracion", "duracionCancion", "duracionAlbum", "duracionEvento"] },
+  { key: "tempo", patterns: ["tempo", "bpm", "velocidad", "ritmo rapido", "ritmo lento"], props: ["tempoBPM"] },
+  { key: "afinacion", patterns: ["afinacion", "tono", "tonalidad"], props: ["afinacion"] },
+  { key: "vestimenta", patterns: ["vestimenta", "ropa", "vestuario", "como viste", "que usa"], props: ["vestimentaPrincipal", "vestimentaComun", "vestimentaFolclorica"] },
+  { key: "popularidad", patterns: ["popularidad", "exito", "hits", "ranking"], props: ["popularidad", "numeroHits"] },
+  { key: "fecha", patterns: ["fecha", "anio", "ano", "lanzamiento", "fundacion", "cuando salio", "cuando fue", "cuando se fundo"], props: ["fecha", "anioLanzamiento", "fechaFundacion", "fechaFundacionGrupo", "anioFundacion"] },
+  { key: "tipo", patterns: ["tipo", "clase", "categoria", "rol"], props: ["tipo", "tipoCancion", "tipoLanzamiento", "rolArtista", "categoria"] },
+  { key: "descripcion", patterns: ["descripcion", "descripcion", "ritmo", "como es"], props: ["descripcion", "ritmo", "ritmoDescripcion"] }
+];
 
-const CANCIONES_MAP = {
-  "battery": "BatterySong", "blinding lights": "BlindingLights", "bolero falaz": "BoleroFalaz",
-  "born in the usa": "BornInTheUSA", "burbujas de amor": "BurbujasDeAmor",
-  "cancion para mi muerte": "CancionParaMiMuerte", "chilanga banda": "ChilangaBanda",
-  "ciega sordomuda": "CiegaSordomuda", "come as you are": "ComeAsYouAre",
-  "como la flor": "ComoLaFlor", "como te extrano mi amor": "ComoTeExtranoMiAmor",
-  "cuando pase el temblor": "CuandoPaseElTemblor", "danzon no 2": "DanzonNo2",
-  "de musica ligera": "DeMusicaLigera", "el cantante": "ElCantante", "el rey": "ElRey",
-  "en la ciudad de la furia": "EnLaCiudadDeLaFuria", "eres": "Eres",
-  "florecita rockera": "FlorecitaRockera", "garota de ipanema": "GarotaDeIpanema",
-  "hasta la raiz": "HastaLaRaiz", "hips dont lie": "HipsDontLie", "hips don't lie": "HipsDontLie",
-  "inevitable": "Inevitable", "johnny b goode": "JohnnyBGoode", "la barca": "LaBarca",
-  "la bicicleta": "LaBicicleta", "la incondicional": "LaIncondicional",
-  "la vida es un carnaval": "LaVidaEsUnCarnaval", "lamento boliviano": "LamentoBoliviano",
-  "las flores": "LasFlores", "llorando se fue": "LlorandoSeFue",
-  "master of puppets": "MasterOfPuppetsSong", "me enamora": "MeEnamora",
-  "ofrenda de los pajaros": "OfrendaDeLosPajaros", "peperina": "PeperinaTema",
-  "persiana americana": "PersianaAmericana", "quimbara": "Quimbara",
-  "radioactive": "Radioactive", "rasguna las piedras": "RasgunaLasPiedras",
-  "roll over beethoven": "RollOverBeethoven", "seminare": "Seminare",
-  "shake it off": "ShakeItOff", "smells like teen spirit": "SmellsLikeTeenSpirit",
-  "suite sinfonica del sur": "SuiteSinfonicaDelSur", "tqg": "TQG",
-  "take me home country roads": "TakeMeHomeCountryRoads", "titi me pregunto": "TitiMePregunto",
-  "toccata andina": "ToccataAndina", "tratame suavemente": "TratameSuavemente",
-  "tu falta de querer": "TuFaltaDeQuerer", "waka waka": "WakaWaka",
-};
+let catalogCache = null;
+let catalogLoadedAt = 0;
+const CATALOG_TTL_MS = 60_000;
 
-const ALBUMES_MAP = {
-  "after hours": "AfterHoursAlbum", "1989": "Album1989", "cancion animal": "CancionAnimal",
-  "chuck berry gold": "ChuckBerryGold", "el dorado": "ElDoradoAlbum",
-  "entre a mi mundo": "EntreAMiMundo", "evolve": "EvolveAlbum",
-  "la vida es un ratico": "LaVidaEsUnRatico", "master of puppets": "MasterOfPuppetsAlbum",
-  "nevermind": "NevermindAlbum", "obras sinfonicas latinas": "ObrasSinfonicasLatinas",
-  "oral fixation": "OralFixationVol2", "peperina": "PeperinaAlbum",
-  "re": "ReAlbum", "sol de los andes": "SolDeLosAndes", "un verano sin ti": "UnVeranoSinTi",
-};
-
-// IRI de espacios (nombre natural → IRI)
-const ESPACIOS_MAP = {
-  "auditorio nacional": "AuditorioNacional",
-  "estadio monumental": "EstadioMonumentalBuenosAires",
-  "estadio monumental buenos aires": "EstadioMonumentalBuenosAires",
-  "foro sol": "ForoSol",
-  "madison square garden": "MadisonSquareGarden",
-  "msg": "MadisonSquareGarden",
-  "metlife stadium": "MetLifeStadium",
-  "metlife": "MetLifeStadium",
-  "scotiabank arena": "ScotiabankArena",
-  "seattle center arena": "SeattleCenterArena",
-  "teatro al aire libre": "TeatroAlAireLibre",
-  "teatro colon": "TeatroColon",
-};
-
-// IRI de eventos (nombre natural → IRI)
-const EVENTOS_MAP = {
-  "vive latino": "ViveLatino",
-  "festival andino": "FestivalAndino",
-  "noche latina ny": "NocheLatinaNY",
-  "noche latina": "NocheLatinaNY",
-  "north america music fest": "NorthAmericaMusicFest",
-  "concierto soda monumental": "ConciertoSodaMonumental",
-  "concierto nirvana seattle": "ConciertoNirvanaSeattle",
-  "concierto shakira metlife": "ConciertoShakiraMetLife",
-  "concierto sinfonico colon": "ConciertoSinfonicoColon",
-  "concierto cafe tacvba": "ConciertoCafeTacvbaCDMX",
-  "concierto folklorico la paz": "ConciertoFolkloricoLaPaz",
-};
-
-// Giras
-const GIRAS_MAP = {
-  "las mujeres ya no lloran": "LasMujeresYaNoLloranWorldTour",
-  "tour de la furia": "TourDeLaFuria",
-  "nevermind tour": "NevermindTour",
-  "re tour": "ReTour",
-  "gira sinfonica latina": "GiraSinfonicaLatina",
-};
-
-// ═══════════════════════════════════════════════════════════════
-// HELPERS
-// ═══════════════════════════════════════════════════════════════
-function norm(txt) {
-  return txt.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+function normalizeText(value = "") {
+  return String(value)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/&apos;/g, "'")
+    .replace(/[^a-z0-9\s']/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
-function buscarEnMapa(texto, mapa) {
-  const t = norm(texto);
-  if (mapa[t]) return mapa[t];
-  for (const [clave, iri] of Object.entries(mapa)) {
-    if (t.includes(clave) || clave.includes(t)) return iri;
+function words(value) {
+  return normalizeText(value).split(" ").filter((w) => w && !STOPWORDS.has(w));
+}
+
+function editDistance(a, b) {
+  if (a === b) return 0;
+  if (!a || !b) return Math.max(a.length, b.length);
+  const previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+  const current = Array(b.length + 1).fill(0);
+  for (let i = 1; i <= a.length; i += 1) {
+    current[0] = i;
+    for (let j = 1; j <= b.length; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      current[j] = Math.min(
+        previous[j] + 1,
+        current[j - 1] + 1,
+        previous[j - 1] + cost
+      );
+    }
+    previous.splice(0, previous.length, ...current);
   }
-  return null;
+  return previous[b.length];
 }
 
-function extraerEntidad(consulta, tipo) {
-  const c = norm(consulta);
-  const eliminadores = [
-    "canciones de", "canciones del", "albumes de", "albumes del", "generos de",
-    "temas de", "discografia de", "que canciones interpreta", "que canciones canta",
-    "que canciones tiene", "conciertos de", "autor de", "compositor de", "quien canto",
-    "quien escribio", "quien compuso", "informacion sobre", "datos de", "de donde es",
-    "pais de origen de", "origen de", "colaboraciones de", "integrantes de", "miembros de",
-    "que genero canta", "que genero interpreta", "productora de", "vestimenta de",
-    "en que genero esta", "de que genero es", "a que genero pertenece", "tempo de",
-    "bpm de", "afinacion de", "capacidad de", "donde esta", "donde queda",
-    "eventos en", "conciertos en", "artistas de", "artistas en", "quienes participaron en",
-    "quienes participan en", "quien toco en", "donde toco", "donde canto",
-    "informacion del espacio", "datos del espacio", "que tipo de espacio",
-    "conciertos del", "conciertos en el", "de donde es", "cual es el pais de",
-    "que premios gano", "que reconocimientos tiene", "premios de", "reconocimientos de",
-  ];
-  let texto = c;
-  for (const e of eliminadores) texto = texto.replace(e, "").trim();
-  texto = texto.replace(/^(la |el |los |las |un |una )/g, "").replace(/\?$/, "").trim();
+function tokenLooksClose(a, b) {
+  if (a.length < 4 || b.length < 4) return false;
+  const maxDistance = Math.max(a.length, b.length) >= 8 ? 2 : 1;
+  return editDistance(a, b) <= maxDistance;
+}
 
-  if (tipo === "artista") return buscarEnMapa(texto, ARTISTAS_MAP);
-  if (tipo === "genero") return buscarEnMapa(texto, GENEROS_MAP);
-  if (tipo === "cancion") return buscarEnMapa(texto, CANCIONES_MAP);
-  if (tipo === "album") return buscarEnMapa(texto, ALBUMES_MAP);
-  if (tipo === "espacio") return buscarEnMapa(texto, ESPACIOS_MAP);
-  if (tipo === "evento") return buscarEnMapa(texto, EVENTOS_MAP);
-  if (tipo === "gira") return buscarEnMapa(texto, GIRAS_MAP);
-  return texto;
+function localName(value = "") {
+  const raw = String(value).split(/[#/]/).pop() || String(value);
+  return raw
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function compactIri(value = "") {
+  return String(value).startsWith(NS) ? `:${String(value).slice(NS.length)}` : String(value);
+}
+
+function humanLabel(value = "") {
+  return localName(value).replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+function escapeSparqlString(value = "") {
+  return String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, " ");
+}
+
+function iri(local) {
+  return `<${NS}${local}>`;
+}
+
+function binding(row, key) {
+  return row?.[key]?.value || "";
 }
 
 async function sparql(query) {
-  console.log("\n─── SPARQL ───\n", query.trim().substring(0, 300));
-  const r = await fetch(FUSEKI_URL, {
+  const response = await fetch(FUSEKI_URL, {
     method: "POST",
-    headers: { "Content-Type": "application/sparql-query", "Accept": "application/sparql-results+json" },
-    body: query,
+    headers: {
+      "Content-Type": "application/sparql-query",
+      "Accept": "application/sparql-results+json"
+    },
+    body: query
   });
-  if (!r.ok) throw new Error(`Fuseki ${r.status}: ${await r.text()}`);
-  const d = await r.json();
-  return d.results.bindings;
+
+  if (!response.ok) {
+    throw new Error(`Fuseki ${response.status}: ${await response.text()}`);
+  }
+
+  const data = await response.json();
+  return data.results.bindings;
 }
 
-function iri2label(val) {
-  return val.includes("#") ? val.split("#").pop() : val;
+function typedClasses(values) {
+  return values.map((name) => `:${name}`).join(" ");
 }
 
-// ═══════════════════════════════════════════════════════════════
-// DETECCIÓN DE INTENCIÓN
-// ═══════════════════════════════════════════════════════════════
-function detectarIntencion(consulta) {
-  const c = norm(consulta);
-
-  // Géneros
-  if (/canciones (del? |del? genero |de genero |son del? )?genero|que canciones (son de|pertenecen al?|tiene el?)|temas del? genero/.test(c)) return "CANCIONES_POR_GENERO";
-  if (/origen del? genero|de donde (viene|surgio|nacio) (el? )?genero|cuando (surgio|nacio) (el? )?genero|epoca del? genero/.test(c)) return "INFO_GENERO";
-  if (/que generos? (hay|existen|tienes?)|lista (de )?generos?|todos los generos/.test(c)) return "LISTAR_GENEROS";
-  if (/generos? (de|que canta|que interpreta)|que genero (canta|interpreta|hace)/.test(c)) return "GENEROS_DE_ARTISTA";
-
-  // Canciones
-  if (/canciones? (de|que (canta|interpreta|tiene|hizo))|que canciones? (canta|interpreta|tiene|hizo)|temas (de|que)/.test(c)) return "CANCIONES_DE_ARTISTA";
-  if (/quien (canto|interpreta|es el (autor|compositor)|escribio|compuso)|autor (de|del?)|compositor (de|del?)/.test(c)) return "AUTOR_CANCION";
-  if (/informacion (de|sobre) la cancion|datos (de|sobre) la cancion|de que genero es/.test(c)) return "INFO_CANCION";
-
-  // Álbumes
-  if (/album(es)? (de|del?)|que album(es)?/.test(c)) return "ALBUMES_DE_ARTISTA";
-  if (/album(es)? (del? )?(ano|anio|year)|lanzados? en \d/.test(c)) return "ALBUMES_POR_ANIO";
-
-  // Conciertos / Eventos
-  if (/concierto (con )?mas (publico|asistentes|gente)|mayor (cantidad de )?publico|evento con mas publico/.test(c)) return "CONCIERTO_MAS_PUBLICO";
-  if (/conciertos? (de|donde)|donde (toco|canto|actuo)/.test(c)) return "CONCIERTOS_DE_ARTISTA";
-  if (/que eventos? (hay|existen|tienes?)|lista (de )?eventos?|todos los eventos?|que conciertos? (hay|existen)/.test(c)) return "LISTAR_EVENTOS";
-  if (/setlist|canciones del concierto|canciones (que toco|del evento)|que canciones toco en/.test(c)) return "SETLIST_CONCIERTO";
-  if (/conciertos? en |eventos? en |que pasa en |que (hay|hubo) en /.test(c)) return "EVENTOS_EN_ESPACIO";
-  if (/quien(es)? (toco|participa|actuaron?) en|artistas (del|en el|que estuvieron en) (concierto|evento|festival)/.test(c)) return "ARTISTAS_EN_EVENTO";
-
-  // Propiedades específicas de un evento (lugar, gira, canciones)
-  if (/^lugar (de|del?)|lugar (del? )?(concierto|festival|gira|tour|evento)|donde (fue|se realizo|ocurrio) (el|la)|en que lugar/.test(c)) return "PROP_EVENTO";
-  if (/^gira (de|del?)|gira (del? )?(concierto|festival|evento)|a que gira (pertenece|pertenecia)|de que (gira|tour) (es|fue)/.test(c)) return "PROP_EVENTO";
-  if (/^canciones? (de|del?)|canciones? (del? )?(concierto|festival|gira|tour|evento)|lista de canciones? (de|del?)|setlist (de|del?)/.test(c)) return "PROP_EVENTO";
-  if (/^(lugar|gira|canciones?|setlist|listado) /.test(c)) return "PROP_EVENTO";
-
-  if (/informacion (del|sobre el|de la|sobre la) (concierto|festival|gira|tour|evento)|datos (del|sobre el|de la) (concierto|festival|gira|tour|evento)/.test(c)) return "INFO_EVENTO";
-
-  // Espacios
-  if (/espacios? (musicales?|culturales?)|recintos? musicales?|teatros?|estadios?|arenas?/.test(c)) return "LISTAR_ESPACIOS";
-  if (/capacidad (de|del?)|cuantas? personas (caben|tiene|entra)|aforo/.test(c)) return "CAPACIDAD_ESPACIO";
-  if (/donde (esta|queda|se ubica)|ciudad (de|del?)|pais (de|del?)|ubicacion/.test(c)) return "UBICACION_ESPACIO";
-  if (/informacion (del? espacio|del? recinto|del? teatro|del? estadio|del? arena)|datos del? espacio/.test(c)) return "INFO_ESPACIO";
-
-  // Giras
-  if (/giras? (de|del?)|que giras? (tiene|hizo|tiene)|tournee/.test(c)) return "GIRAS_DE_ARTISTA";
-  if (/conciertos? (de la gira|en la gira|del? tour)|gira (de|llamada)/.test(c)) return "CONCIERTOS_DE_GIRA";
-
-  // Artistas
-  if (/artistas? (de|del?)|quienes? (cantan|interpretan|son de) (el? )?genero/.test(c)) return "ARTISTAS_POR_GENERO";
-  if (/artista (con )?mas hits?|quien tiene mas hits?/.test(c)) return "ARTISTA_MAS_HITS";
-  if (/artista (con )?mas colaboraciones?|quien (mas|tiene mas) colabora/.test(c)) return "ARTISTA_MAS_COLABORACIONES";
-  if (/de donde (es|viene|proviene)|pais (de origen|natal)|cual es el pais de/.test(c)) return "PAIS_ORIGEN";
-  if (/colaboraciones? (de|con)|con quien colabora/.test(c)) return "COLABORACIONES";
-  if (/integrantes?|miembros? (de|del?)|quienes? (forman|integran)/.test(c)) return "INTEGRANTES_GRUPO";
-  if (/grupo (con )?mas (hits?|exito|popularidad)/.test(c)) return "GRUPO_MAS_EXITOSO";
-  if (/lista (de )?artistas?|todos los artistas?|que artistas? (hay|tienes?)/.test(c)) return "LISTAR_ARTISTAS";
-
-  // Productoras
-  if (/productora (con )?mas artistas?/.test(c)) return "PRODUCTORA_MAS_ARTISTAS";
-  if (/productora (con )?mas (musica|canciones?)/.test(c)) return "PRODUCTORA_MAS_MUSICA";
-  if (/productora (con )?mas albums?/.test(c)) return "PRODUCTORA_MAS_ALBUMES";
-  if (/a que productora (pertenece|esta)|productora de/.test(c)) return "PRODUCTORA_DE_ARTISTA";
-
-  // Premios
-  if (/que premios? gano|que reconocimientos? tiene|premios? de|reconocimientos? de/.test(c)) return "PREMIOS";
-  if (/lista (de )?premios?|todos los premios?|que premios? (hay|existen)/.test(c)) return "LISTAR_PREMIOS";
-
-  // Específicos
-  if (/origen del? jazz|de donde (viene|surgio) el jazz/.test(c)) return "INFO_GENERO_JAZZ";
-  if (/vestimenta (de|del?)|que (ropa|vestuario) usa/.test(c)) return "VESTIMENTA";
-  if (/tempo|bpm|velocidad/.test(c)) return "TEMPO_CANCION";
-  if (/afinacion|en que tono/.test(c)) return "AFINACION_CANCION";
-  if (/duracion (de|del?)|cuanto dura/.test(c)) return "DURACION";
-  if (/lista (de )?canciones?|todas las canciones?|que canciones? (hay|tienes?)/.test(c)) return "LISTAR_CANCIONES";
-
-  return "BUSQUEDA_GENERAL";
+function labelSelect(variable) {
+  return `
+    OPTIONAL { ${variable} :nombre ?nombre . }
+    OPTIONAL { ${variable} :titulo ?titulo . }
+    OPTIONAL { ${variable} rdfs:label ?rdfsLabel . }
+    BIND(COALESCE(?titulo, ?nombre, ?rdfsLabel, REPLACE(STR(${variable}), "^.*[#/]", "")) AS ?label)
+  `;
 }
 
-// ═══════════════════════════════════════════════════════════════
-// RUTA PRINCIPAL
-// ═══════════════════════════════════════════════════════════════
-app.get("/buscar", async (req, res) => {
-  const consultaOriginal = (req.query.consulta || "").trim();
-  if (!consultaOriginal) return res.status(400).json({ respuesta: "Escribe una consulta." });
+async function loadCatalog(force = false) {
+  if (!force && catalogCache && Date.now() - catalogLoadedAt < CATALOG_TTL_MS) {
+    return catalogCache;
+  }
 
-  const intencion = detectarIntencion(consultaOriginal);
-  console.log(`\n[${intencion}] "${consultaOriginal}"`);
-
-  // Helper: busca un evento por texto libre en su nombre
-  // Extrae el nombre del evento de la consulta eliminando las palabras clave
-  const buscarEventoPorNombre = async (consulta) => {
-    const termino = norm(consulta)
-      .replace(/lugar|ciudad|donde|fue|es|se realizo|se hizo|en que|cuantos?|artistas?|cantidad|numero|publico|personas?|asistentes?|aforo|duracion|cuanto dura|minutos?|gira|tour|pertenece|forma parte|canciones?|setlist|lista de|tiene|tuvo|toca|tocaron|del|de la|del concierto|del festival|del evento|de la gira|del tour|informacion|datos|sobre|el|la|[?¿]/g, " ")
-      .replace(/\s+/g, " ").trim();
-    if (!termino || termino.length < 3) return null;
-    const r = await sparql(`${PREFIX}
-SELECT ?e ?nombre ?lugar ?publico ?duracion ?artistas ?gira ?lista ?espacioNombre
+  const [entityRows, propertyRows, classRows] = await Promise.all([
+    sparql(`${PREFIX}
+SELECT ?iri ?type (SAMPLE(?nombre) AS ?name) (SAMPLE(?titulo) AS ?title) (SAMPLE(?rdfsLabel) AS ?label)
 WHERE {
-  { ?e a :Concierto . } UNION { ?e a :Festival . } UNION { ?e a :GiraMusical . }
-  ?e :nombre ?nombre .
-  FILTER(CONTAINS(LCASE(STR(?nombre)), "${termino}"))
-  OPTIONAL { ?e :lugar               ?lugar . }
-  OPTIONAL { ?e :cantidadPublico     ?publico . }
-  OPTIONAL { ?e :duracion            ?duracion . }
-  OPTIONAL { ?e :cantidadDeArtistas  ?artistas . }
-  OPTIONAL { ?e :gira                ?gira . }
-  OPTIONAL { ?e :listaDeCanciones    ?lista . }
-  OPTIONAL { ?e :seRealizaEn ?esp . ?esp :nombre ?espacioNombre . }
-} LIMIT 1`);
-    return r.length ? r[0] : null;
+  ?iri a ?type .
+  FILTER(STRSTARTS(STR(?iri), "${NS}"))
+  FILTER(?type NOT IN (owl:NamedIndividual, owl:Class, owl:ObjectProperty, owl:DatatypeProperty))
+  OPTIONAL { ?iri :nombre ?nombre . }
+  OPTIONAL { ?iri :titulo ?titulo . }
+  OPTIONAL { ?iri rdfs:label ?rdfsLabel . }
+}
+GROUP BY ?iri ?type
+ORDER BY ?iri`),
+    sparql(`${PREFIX}
+SELECT ?property ?kind ?domain ?range
+WHERE {
+  ?property a ?kind .
+  FILTER(?kind IN (owl:ObjectProperty, owl:DatatypeProperty))
+  FILTER(STRSTARTS(STR(?property), "${NS}"))
+  OPTIONAL { ?property rdfs:domain ?domain . }
+  OPTIONAL { ?property rdfs:range ?range . }
+}
+ORDER BY ?property`),
+    sparql(`${PREFIX}
+SELECT ?class ?parent
+WHERE {
+  ?class a owl:Class .
+  FILTER(STRSTARTS(STR(?class), "${NS}"))
+  OPTIONAL { ?class rdfs:subClassOf ?parent . FILTER(STRSTARTS(STR(?parent), "${NS}")) }
+}
+ORDER BY ?class`)
+  ]);
+
+  const byIri = new Map();
+  for (const row of entityRows) {
+    const id = binding(row, "iri");
+    if (!byIri.has(id)) {
+      const label = binding(row, "title") || binding(row, "name") || binding(row, "label") || localName(id);
+      byIri.set(id, {
+        iri: id,
+        curie: compactIri(id),
+        label,
+        normalizedLabel: normalizeText(label),
+        local: localName(id),
+        normalizedLocal: normalizeText(localName(id)),
+        types: []
+      });
+    }
+    byIri.get(id).types.push(localName(binding(row, "type")).replace(/\s/g, ""));
+  }
+
+  const properties = propertyRows.map((row) => ({
+    iri: binding(row, "property"),
+    curie: compactIri(binding(row, "property")),
+    local: localName(binding(row, "property")).replace(/\s/g, ""),
+    label: localName(binding(row, "property")),
+    kind: localName(binding(row, "kind")).replace(/\s/g, ""),
+    domain: compactIri(binding(row, "domain")),
+    range: compactIri(binding(row, "range"))
+  }));
+
+  const classes = classRows.map((row) => ({
+    iri: binding(row, "class"),
+    curie: compactIri(binding(row, "class")),
+    local: localName(binding(row, "class")).replace(/\s/g, ""),
+    label: localName(binding(row, "class")),
+    parent: compactIri(binding(row, "parent"))
+  }));
+
+  catalogCache = {
+    entities: [...byIri.values()].sort((a, b) => a.label.localeCompare(b.label)),
+    properties,
+    classes,
+    stats: {
+      entities: byIri.size,
+      properties: properties.length,
+      classes: classes.length
+    }
+  };
+  catalogLoadedAt = Date.now();
+  return catalogCache;
+}
+
+function hasType(entity, classNames) {
+  return Boolean(entity?.types?.some((type) => classNames.includes(type)));
+}
+
+function typeLabel(entity) {
+  if (!entity?.types?.length) return "Recurso";
+  const first = entity.types[0];
+  if (CLASS_GROUPS.artista.includes(first)) return first === "GrupoMusical" ? "Grupo musical" : "Artista";
+  if (CLASS_GROUPS.cancion.includes(first)) return "Cancion";
+  if (CLASS_GROUPS.album.includes(first)) return "Album";
+  if (CLASS_GROUPS.genero.includes(first)) return "Genero musical";
+  if (CLASS_GROUPS.evento.includes(first)) return "Evento musical";
+  if (CLASS_GROUPS.espacio.includes(first)) return "Espacio musical";
+  if (CLASS_GROUPS.productora.includes(first)) return "Organizacion";
+  if (CLASS_GROUPS.reconocimiento.includes(first)) return "Reconocimiento";
+  return localName(first);
+}
+
+function scoreEntity(query, entity) {
+  const q = normalizeText(query);
+  const qWords = words(query);
+  const labels = [...new Set([entity.normalizedLabel, entity.normalizedLocal].filter(Boolean))];
+  let score = 0;
+
+  for (const label of labels) {
+    if (q === label) score += 140;
+    if (q.includes(label)) score += 100 + label.length;
+    if (label.includes(q) && q.length >= 3) score += 70;
+    const labelWords = label.split(" ").filter(Boolean);
+    const overlap = qWords.filter((w) => labelWords.includes(w)).length;
+    const fuzzyOverlap = qWords.filter((w) => labelWords.some((lw) => tokenLooksClose(w, lw))).length;
+    if (overlap) score += overlap * 24 + (overlap / Math.max(labelWords.length, 1)) * 20;
+    if (fuzzyOverlap) score += fuzzyOverlap * 10;
+  }
+
+  if (/\bcancion|canciones|tema|temas|track|single\b/.test(q) && hasType(entity, CLASS_GROUPS.cancion)) score += 18;
+  if (/\balbum|albumes|disco|discografia|lp\b/.test(q) && hasType(entity, CLASS_GROUPS.album)) score += 18;
+  if (/\bartista|grupo|banda|cantante|interprete|musico|agrupacion\b/.test(q) && hasType(entity, CLASS_GROUPS.artista)) score += 18;
+  if (/\bgenero|generos|estilo|subgenero\b/.test(q) && hasType(entity, CLASS_GROUPS.genero)) score += 18;
+  if (/\bevento|concierto|festival|gira|tour|show|presentacion\b/.test(q) && hasType(entity, CLASS_GROUPS.evento)) score += 18;
+  if (/\brecinto|espacio|teatro|estadio|arena|auditorio|lugar|sede\b/.test(q) && hasType(entity, CLASS_GROUPS.espacio)) score += 18;
+  if (/\bproductora|sello|organizacion|plataforma|records\b/.test(q) && hasType(entity, CLASS_GROUPS.productora)) score += 18;
+  if (/\bpremio|premios|reconocimiento|award|grammy\b/.test(q) && hasType(entity, CLASS_GROUPS.reconocimiento)) score += 18;
+
+  return score;
+}
+
+function findEntities(query, catalog) {
+  return catalog.entities
+    .map((entity) => ({ ...entity, score: scoreEntity(query, entity) }))
+    .filter((entity) => entity.score >= 35)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 8);
+}
+
+function detectPropertyIntent(query) {
+  const q = normalizeText(query);
+  return PROPERTY_ALIASES.find((item) => item.patterns.some((pattern) => q.includes(pattern))) || null;
+}
+
+function wantsProfile(query) {
+  return /\b(quien es|que es|que sabes|hablame|cuentame|informacion|datos|ficha|perfil|resumen|describe|explica)\b/.test(normalizeText(query));
+}
+
+function detectClassTarget(query) {
+  const q = normalizeText(query);
+  if (/\bsello|sellos|discografico|discograficos|records\b/.test(q)) return "sello";
+  if (/\bplataforma|plataformas|streaming\b/.test(q)) return "plataforma";
+  if (/\borganizacion|organizaciones\b/.test(q)) return "organizacion";
+  if (/\bproductora|productoras\b/.test(q)) return "productora";
+  if (/\bsingle|singles|sencillo|sencillos\b/.test(q)) return "single";
+  if (/\bcancion|canciones|tema|temas|tracks|setlist\b/.test(q)) return "cancion";
+  if (/\balbum|albumes|disco\b|discos\b|discografia|lps\b/.test(q)) return "album";
+  if (/\bgrupo|grupos|banda|bandas|agrupacion|agrupaciones\b/.test(q)) return "grupo";
+  if (/\bartista|artistas|cantante|cantantes|musicos|interpretes\b/.test(q)) return "artista";
+  if (/\bsubgenero|subgeneros\b/.test(q)) return "subgenero";
+  if (/\bgenero|generos|estilo|estilos\b/.test(q)) return "genero";
+  if (/\bconcierto|conciertos|show|shows|presentacion|presentaciones\b/.test(q)) return "concierto";
+  if (/\bfestival|festivales\b/.test(q)) return "festival";
+  if (/\bgira|giras|tour|tours\b/.test(q)) return "gira";
+  if (/\bevento|eventos\b/.test(q)) return "evento";
+  if (/\bespacio|espacios|recinto|recintos|teatro|teatros|estadio|estadios|arena|arenas|auditorio|auditorios|sede|sedes\b/.test(q)) return "espacio";
+  if (/\bpremio|premios|reconocimiento|reconocimientos|awards|grammys\b/.test(q)) return "reconocimiento";
+  if (/\belemento|cultural|danza|vestimenta\b/.test(q)) return "elemento";
+  return null;
+}
+
+function wantsList(query) {
+  return /\btodos|todas|lista|listar|listame|muestra|muestrame|mostrar|dame|ver|que hay|cuales hay|existen|disponibles|registrados\b/.test(normalizeText(query));
+}
+
+function detectRanking(query) {
+  const q = normalizeText(query);
+  if (/\bconcierto|conciertos\b/.test(q) && /\bmas publico|mayor publico|mas asistentes|mas gente\b/.test(q)) return "maxConcertAudience";
+  if (/\bmas publico|mayor publico|mas asistentes|mas gente|mayor audiencia\b/.test(q)) return "maxAudience";
+  if (/\bmas hits|mayor cantidad de hits|mas exitos\b/.test(q)) return "maxHits";
+  if (/\bmas popular|mayor popularidad|mas exitoso|mas exitosa|top artistas|top grupos\b/.test(q)) return "maxPopularity";
+  if (/\bmas colaboraciones|mayor colaboracion|colabora mas\b/.test(q)) return "maxCollaborations";
+  if (/\bproductora.*mas artistas|mas artistas.*productora\b/.test(q)) return "producerArtists";
+  if (/\bproductora.*mas album|mas album.*productora\b/.test(q)) return "producerAlbums";
+  if (/\bproductora.*mas canciones|mas canciones.*productora|mas musica.*productora\b/.test(q)) return "producerSongs";
+  return null;
+}
+
+function detectRelationIntent(query, entity) {
+  const q = normalizeText(query);
+  if (!entity) return null;
+
+  if (/\bquien.*(compuso|escribio|autor)|\bautor|compositor\b/.test(q) && hasType(entity, CLASS_GROUPS.cancion)) return "authorsOfSong";
+  if (/\bquien.*(canta|interpreta)|interprete\b/.test(q) && hasType(entity, CLASS_GROUPS.cancion)) return "performersOfSong";
+  if (/\bgenero|generos\b/.test(q) && hasType(entity, CLASS_GROUPS.cancion)) return "genreOfSong";
+  if (/\bcancion|canciones|tema|temas\b/.test(q) && hasType(entity, CLASS_GROUPS.genero)) return "songsByGenre";
+  if (/\bartista|artistas|grupo|grupos|bandas|cantantes\b/.test(q) && hasType(entity, CLASS_GROUPS.genero)) return "artistsByGenre";
+  if (/\balbum|albumes|discos\b/.test(q) && hasType(entity, CLASS_GROUPS.genero)) return "albumsByGenre";
+  if (/\binfluencia|influenciado|influencias|deriva|viene de\b/.test(q) && hasType(entity, CLASS_GROUPS.genero)) return "genreInfluences";
+  if (/\bcultural|elemento|danza|vestimenta|asociado\b/.test(q) && hasType(entity, CLASS_GROUPS.genero)) return "culturalElementsOfGenre";
+  if (/\bcancion|canciones|tema|temas\b/.test(q) && hasType(entity, CLASS_GROUPS.artista)) return "songsByAgent";
+  if (/\balbum|albumes|disco|discografia\b/.test(q) && hasType(entity, CLASS_GROUPS.artista)) return "albumsByAgent";
+  if (/\bgenero|generos\b/.test(q) && hasType(entity, CLASS_GROUPS.artista)) return "genresByAgent";
+  if (/\bevento|concierto|festival|gira|tour|donde (toco|canto|actuo)\b/.test(q) && hasType(entity, CLASS_GROUPS.artista)) return "eventsByAgent";
+  if (/\bproductora|sello|quien produjo|producido por|produjo\b/.test(q) && hasType(entity, CLASS_GROUPS.album)) return "producerOfAlbum";
+  if (/\bgenero|generos|estilo\b/.test(q) && hasType(entity, CLASS_GROUPS.album)) return "genreOfAlbum";
+  if (/\bcancion|canciones|temas|tracks|contiene|incluye|trae\b/.test(q) && hasType(entity, CLASS_GROUPS.album)) return "songsInAlbum";
+  if (/\bevento|concierto|festival|gira|tour\b/.test(q) && hasType(entity, CLASS_GROUPS.espacio)) return "eventsInVenue";
+  if (/\bdonde|lugar|sede|recinto|ubicacion|se realizo|fue\b/.test(q) && hasType(entity, CLASS_GROUPS.evento)) return "venueOfEvent";
+  if (/\bgira|tour\b/.test(q) && hasType(entity, CLASS_GROUPS.evento)) return "tourOfEvent";
+  if (/\bartista|artistas|quien|quienes\b/.test(q) && hasType(entity, CLASS_GROUPS.evento)) return "artistsInEvent";
+  if (/\bsetlist|canciones|temas\b/.test(q) && hasType(entity, CLASS_GROUPS.evento)) return "setlistOfEvent";
+  if (/\bpremio|premios|reconocimiento|reconocimientos\b/.test(q) && hasType(entity, CLASS_GROUPS.artista)) return "awardsByAgent";
+  if (/\bpremio|premios|reconocimiento|reconocimientos\b/.test(q) && (hasType(entity, CLASS_GROUPS.cancion) || hasType(entity, CLASS_GROUPS.album))) return "awardsByWork";
+  if (/\bintegrante|integrantes|miembro|miembros\b/.test(q) && hasType(entity, ["GrupoMusical"])) return "membersOfGroup";
+  if (/\bproductora|sello|organizacion\b/.test(q) && hasType(entity, CLASS_GROUPS.artista)) return "producerOfAgent";
+  if (/\bcolabora|colaboracion|colaboraciones\b/.test(q) && hasType(entity, CLASS_GROUPS.artista)) return "collaborationsOfAgent";
+  if (/\bartista|artistas|grupos|quienes|representa\b/.test(q) && hasType(entity, CLASS_GROUPS.productora)) return "artistsByProducer";
+  if (/\balbum|albumes|discos\b/.test(q) && hasType(entity, CLASS_GROUPS.productora)) return "albumsByProducer";
+  if (/\bcancion|canciones|musica|temas\b/.test(q) && hasType(entity, CLASS_GROUPS.productora)) return "songsByProducer";
+  return null;
+}
+
+async function runSelect(kind, query, title, emptyText) {
+  const rows = await sparql(query);
+  const results = rows.map((row) => {
+    const facts = Object.entries(row)
+      .filter(([key]) => !["item", "label", "typeLabel", "summary"].includes(key))
+      .filter(([, value]) => value?.value !== undefined && value.value !== "")
+      .map(([key, value]) => ({ property: humanLabel(key), value: value.value }));
+
+    const type = binding(row, "typeLabel") || kind;
+    return {
+      title: binding(row, "label") || binding(row, "value") || "Resultado",
+      type,
+      iri: binding(row, "item"),
+      summary: binding(row, "summary") || (!facts.length ? `Recurso de tipo ${type} encontrado en la ontologia.` : ""),
+      facts
+    };
+  });
+
+  return {
+    intent: kind,
+    answer: results.length ? title : emptyText,
+    results,
+    sparql: query.trim()
+  };
+}
+
+async function listByClass(classKey) {
+  const classes = CLASS_GROUPS[classKey] || [];
+  const query = `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel ?pais ?anio ?genero ?fecha ?categoria ?publico ?capacidad ?artista ?obra
+WHERE {
+  VALUES ?class { ${typedClasses(classes)} }
+  ?item a ?class .
+  ${labelSelect("?item")}
+  OPTIONAL { ?item :paisOrigen ?pais . }
+  OPTIONAL { ?item :pais ?pais . }
+  OPTIONAL { ?item :anioLanzamiento ?anio . }
+  OPTIONAL { ?item :fecha ?fecha . }
+  OPTIONAL { ?item :categoria ?categoria . }
+  OPTIONAL { ?item :cantidadPublico ?publico . }
+  OPTIONAL { ?item :capacidad ?capacidad . }
+  OPTIONAL { ?item :perteneceAGenero ?g . ?g :nombre ?genero . }
+  OPTIONAL { ?item :artistaRelacionado ?artista . }
+  OPTIONAL { ?item :obraRelacionada ?obra . }
+  BIND(REPLACE(STR(?class), "^.*[#/]", "") AS ?typeLabel)
+}
+ORDER BY LCASE(STR(?label))
+LIMIT 100`;
+
+  return runSelect(
+    "listar",
+    query,
+    `Estos son los recursos de tipo ${classKey} encontrados en la ontologia.`,
+    `No encontre recursos de tipo ${classKey}.`
+  );
+}
+
+async function propertyLookup(entity, propertyIntent) {
+  const propValues = propertyIntent.props.map((prop) => `:${prop}`).join(" ");
+  const query = `${PREFIX}
+SELECT ?item ?label ?property ?value
+WHERE {
+  VALUES ?item { <${entity.iri}> }
+  VALUES ?property { ${propValues} }
+  ?item ?property ?rawValue .
+  BIND(STR(?rawValue) AS ?value)
+  ${labelSelect("?item")}
+}
+ORDER BY ?property`;
+  const rows = await sparql(query);
+  const facts = rows.map((row) => ({
+    property: humanLabel(binding(row, "property")),
+    value: binding(row, "value")
+  }));
+
+  return {
+    intent: `propiedad:${propertyIntent.key}`,
+    answer: facts.length
+      ? `${entity.label}: ${facts.map((fact) => `${fact.property} = ${fact.value}`).join("; ")}.`
+      : `No encontre datos de ${propertyIntent.key} para ${entity.label}.`,
+    entities: [entity],
+    results: facts.length ? [{ title: entity.label, type: typeLabel(entity), iri: entity.iri, facts }] : [],
+    sparql: query.trim()
+  };
+}
+
+async function profileLookup(entity) {
+  const query = `${PREFIX}
+SELECT ?property ?rawValue ?valueLabel ?valueTitle ?valueTypeLabel
+WHERE {
+  VALUES ?item { <${entity.iri}> }
+  ?item ?property ?rawValue .
+  FILTER(?property != rdf:type)
+  OPTIONAL { ?rawValue :nombre ?valueLabel . }
+  OPTIONAL { ?rawValue :titulo ?valueTitle . }
+  OPTIONAL {
+    ?rawValue a ?valueType .
+    FILTER(STRSTARTS(STR(?valueType), "${NS}"))
+    BIND(REPLACE(STR(?valueType), "^.*[#/]", "") AS ?valueTypeLabel)
+  }
+}
+ORDER BY ?property ?rawValue
+LIMIT 60`;
+  const rows = await sparql(query);
+  const facts = rows.map((row) => ({
+    property: humanLabel(binding(row, "property")),
+    value: binding(row, "valueTitle") || binding(row, "valueLabel") || compactIri(binding(row, "rawValue")),
+    type: binding(row, "valueTypeLabel")
+  }));
+
+  return {
+    intent: "perfil",
+    answer: facts.length
+      ? `${entity.label} es un recurso de tipo ${typeLabel(entity)} con ${facts.length} dato(s) semanticos asociados.`
+      : `Encontre ${entity.label}, pero no tiene datos descriptivos adicionales.`,
+    entities: [entity],
+    results: [{ title: entity.label, type: typeLabel(entity), iri: entity.iri, facts }],
+    sparql: query.trim()
+  };
+}
+
+async function relationLookup(intent, entity) {
+  const entityValue = `<${entity.iri}>`;
+  const queries = {
+    songsByGenre: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel ?interprete
+WHERE {
+  ?item :perteneceAGenero ${entityValue} ; a ?class .
+  VALUES ?class { :Cancion :Single :Sencillo }
+  ${labelSelect("?item")}
+  OPTIONAL {
+    { ?ag :interpreta ?item . } UNION { ?item :interpreta ?ag . }
+    OPTIONAL { ?ag :nombre ?agName . }
+    BIND(COALESCE(?agName, REPLACE(STR(?ag), "^.*[#/]", "")) AS ?interprete)
+  }
+  BIND("Cancion" AS ?typeLabel)
+}
+ORDER BY LCASE(STR(?label))`,
+    artistsByGenre: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel ?pais
+WHERE {
+  ?song :perteneceAGenero ${entityValue} .
+  { ?item :interpreta ?song . } UNION { ?song :interpreta ?item . } UNION { ?song :escritaPor ?item . }
+  ?item a ?class .
+  VALUES ?class { :Artista :GrupoMusical }
+  ${labelSelect("?item")}
+  OPTIONAL { ?item :paisOrigen ?pais . }
+  BIND(REPLACE(STR(?class), "^.*[#/]", "") AS ?typeLabel)
+}
+ORDER BY LCASE(STR(?label))`,
+    albumsByGenre: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel ?anio
+WHERE {
+  ?item a ?class ; :perteneceAGenero ${entityValue} .
+  VALUES ?class { :Album :LargaDuracion :ReproduccionExtendida }
+  ${labelSelect("?item")}
+  OPTIONAL { ?item :anioLanzamiento ?anio . }
+  BIND("Album" AS ?typeLabel)
+}
+ORDER BY ?anio LCASE(STR(?label))`,
+    genreInfluences: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel
+WHERE {
+  { ${entityValue} :influenciadoPorGenero ?item . }
+  UNION { ?item :influenciadoPorGenero ${entityValue} . }
+  ${labelSelect("?item")}
+  BIND("Genero musical" AS ?typeLabel)
+}
+ORDER BY LCASE(STR(?label))`,
+    culturalElementsOfGenre: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel ?vestimenta ?danza ?origen
+WHERE {
+  ${entityValue} :asociadoAElementoCultural ?item .
+  ${labelSelect("?item")}
+  OPTIONAL { ?item :vestimentaFolclorica ?vestimenta . }
+  OPTIONAL { ?item :danza ?danza . }
+  OPTIONAL { ?item :origenGeografico ?origen . }
+  BIND("Elemento cultural" AS ?typeLabel)
+}
+ORDER BY LCASE(STR(?label))`,
+    songsByAgent: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel ?genero
+WHERE {
+  { ${entityValue} :interpreta ?item . } UNION { ?item :interpreta ${entityValue} . } UNION { ${entityValue} :crea ?item . } UNION { ?item :escritaPor ${entityValue} . }
+  ?item a ?class .
+  VALUES ?class { :Cancion :Single :Sencillo }
+  ${labelSelect("?item")}
+  OPTIONAL { ?item :perteneceAGenero ?g . ?g :nombre ?genero . }
+  BIND("Cancion" AS ?typeLabel)
+}
+ORDER BY LCASE(STR(?label))`,
+    albumsByAgent: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel ?anio
+WHERE {
+  { ${entityValue} :tieneAlbum ?item . } UNION { ?item :agenteAlbum ?agentText . FILTER(CONTAINS(LCASE(STR(?agentText)), LCASE("${escapeSparqlString(entity.label)}"))) }
+  ?item a ?class .
+  VALUES ?class { :Album :LargaDuracion :ReproduccionExtendida }
+  ${labelSelect("?item")}
+  OPTIONAL { ?item :anioLanzamiento ?anio . }
+  BIND("Album" AS ?typeLabel)
+}
+ORDER BY ?anio LCASE(STR(?label))`,
+    songsInAlbum: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel ?genero
+WHERE {
+  ${entityValue} :contieneCancion ?item .
+  ${labelSelect("?item")}
+  OPTIONAL { ?item :perteneceAGenero ?g . ?g :nombre ?genero . }
+  BIND("Cancion" AS ?typeLabel)
+}
+ORDER BY LCASE(STR(?label))`,
+    producerOfAlbum: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel
+WHERE {
+  ${entityValue} :producidoPorOrganizacion ?item .
+  ${labelSelect("?item")}
+  BIND("Productora" AS ?typeLabel)
+}
+ORDER BY LCASE(STR(?label))`,
+    genreOfAlbum: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel
+WHERE {
+  ${entityValue} :perteneceAGenero ?item .
+  ${labelSelect("?item")}
+  BIND("Genero musical" AS ?typeLabel)
+}
+ORDER BY LCASE(STR(?label))`,
+    genresByAgent: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel
+WHERE {
+  { ${entityValue} :interpreta ?song . } UNION { ?song :interpreta ${entityValue} . } UNION { ${entityValue} :crea ?song . } UNION { ?song :escritaPor ${entityValue} . }
+  ?song :perteneceAGenero ?item .
+  ${labelSelect("?item")}
+  BIND("Genero musical" AS ?typeLabel)
+}
+ORDER BY LCASE(STR(?label))`,
+    eventsByAgent: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel ?lugar ?publico
+WHERE {
+  ${entityValue} :participaEnEvento ?item .
+  ?item a ?class .
+  VALUES ?class { :EventoMusical :Evento :Concierto :Festival :GiraMusical }
+  ${labelSelect("?item")}
+  OPTIONAL { ?item :cantidadPublico ?publico . }
+  OPTIONAL { ?item :seRealizaEn ?venue . ?venue :nombre ?lugar . }
+  BIND(REPLACE(STR(?class), "^.*[#/]", "") AS ?typeLabel)
+}
+ORDER BY DESC(?publico) LCASE(STR(?label))`,
+    eventsInVenue: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel ?publico
+WHERE {
+  ?item :seRealizaEn ${entityValue} ; a ?class .
+  VALUES ?class { :EventoMusical :Evento :Concierto :Festival :GiraMusical }
+  ${labelSelect("?item")}
+  OPTIONAL { ?item :cantidadPublico ?publico . }
+  BIND(REPLACE(STR(?class), "^.*[#/]", "") AS ?typeLabel)
+}
+ORDER BY DESC(?publico) LCASE(STR(?label))`,
+    venueOfEvent: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel ?ciudad ?pais ?capacidad
+WHERE {
+  ${entityValue} :seRealizaEn ?item .
+  ${labelSelect("?item")}
+  OPTIONAL { ?item :ciudad ?ciudad . }
+  OPTIONAL { ?item :pais ?pais . }
+  OPTIONAL { ?item :capacidad ?capacidad . }
+  BIND("Espacio musical" AS ?typeLabel)
+}
+ORDER BY LCASE(STR(?label))`,
+    tourOfEvent: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel
+WHERE {
+  ${entityValue} :formaParteDeGira ?item .
+  ${labelSelect("?item")}
+  BIND("Gira musical" AS ?typeLabel)
+}
+ORDER BY LCASE(STR(?label))`,
+    artistsInEvent: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel ?pais
+WHERE {
+  ?item :participaEnEvento ${entityValue} ; a ?class .
+  VALUES ?class { :Artista :GrupoMusical }
+  ${labelSelect("?item")}
+  OPTIONAL { ?item :paisOrigen ?pais . }
+  BIND(REPLACE(STR(?class), "^.*[#/]", "") AS ?typeLabel)
+}
+ORDER BY LCASE(STR(?label))`,
+    setlistOfEvent: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel
+WHERE {
+  {
+    ${entityValue} :tieneCancionEnSetlist ?item .
+    ${labelSelect("?item")}
+  }
+  UNION {
+    ${entityValue} :listaDeCanciones ?literal .
+    BIND(${entityValue} AS ?item)
+    BIND(STR(?literal) AS ?label)
+  }
+  BIND("Cancion" AS ?typeLabel)
+}
+ORDER BY LCASE(STR(?label))`,
+    authorsOfSong: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel
+WHERE {
+  ${entityValue} :escritaPor ?item .
+  ${labelSelect("?item")}
+  OPTIONAL { ?item a ?class . FILTER(STRSTARTS(STR(?class), "${NS}")) BIND(REPLACE(STR(?class), "^.*[#/]", "") AS ?typeLabel) }
+}
+ORDER BY LCASE(STR(?label))`,
+    performersOfSong: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel
+WHERE {
+  { ?item :interpreta ${entityValue} . } UNION { ${entityValue} :interpreta ?item . }
+  ${labelSelect("?item")}
+  OPTIONAL { ?item a ?class . FILTER(STRSTARTS(STR(?class), "${NS}")) BIND(REPLACE(STR(?class), "^.*[#/]", "") AS ?typeLabel) }
+}
+ORDER BY LCASE(STR(?label))`,
+    genreOfSong: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel
+WHERE {
+  ${entityValue} :perteneceAGenero ?item .
+  ${labelSelect("?item")}
+  BIND("Genero musical" AS ?typeLabel)
+}
+ORDER BY LCASE(STR(?label))`,
+    awardsByAgent: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel ?categoria ?fecha ?obra
+WHERE {
+  ?item a :Reconocimiento ; :reconoceArtista ${entityValue} .
+  ${labelSelect("?item")}
+  OPTIONAL { ?item :categoria ?categoria . }
+  OPTIONAL { ?item :fecha ?fecha . }
+  OPTIONAL { ?item :obraRelacionada ?obra . }
+  BIND("Reconocimiento" AS ?typeLabel)
+}
+ORDER BY DESC(?fecha)`,
+    awardsByWork: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel ?categoria ?fecha
+WHERE {
+  ?item a :Reconocimiento ; :reconoceObra ${entityValue} .
+  ${labelSelect("?item")}
+  OPTIONAL { ?item :categoria ?categoria . }
+  OPTIONAL { ?item :fecha ?fecha . }
+  BIND("Reconocimiento" AS ?typeLabel)
+}
+ORDER BY DESC(?fecha)`,
+    membersOfGroup: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel ?pais
+WHERE {
+  ${entityValue} :tieneIntegrante ?item .
+  ${labelSelect("?item")}
+  OPTIONAL { ?item :paisOrigen ?pais . }
+  BIND("Artista" AS ?typeLabel)
+}
+ORDER BY LCASE(STR(?label))`,
+    producerOfAgent: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel
+WHERE {
+  ${entityValue} :perteneceAProductora ?item .
+  ${labelSelect("?item")}
+  BIND("Productora" AS ?typeLabel)
+}
+ORDER BY LCASE(STR(?label))`,
+    collaborationsOfAgent: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel
+WHERE {
+  ${entityValue} :colaboraCon ?item .
+  ${labelSelect("?item")}
+  OPTIONAL { ?item a ?class . FILTER(STRSTARTS(STR(?class), "${NS}")) BIND(REPLACE(STR(?class), "^.*[#/]", "") AS ?typeLabel) }
+}
+ORDER BY LCASE(STR(?label))`,
+    artistsByProducer: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel ?pais
+WHERE {
+  ?item :perteneceAProductora ${entityValue} ; a ?class .
+  VALUES ?class { :Artista :GrupoMusical }
+  ${labelSelect("?item")}
+  OPTIONAL { ?item :paisOrigen ?pais . }
+  BIND(REPLACE(STR(?class), "^.*[#/]", "") AS ?typeLabel)
+}
+ORDER BY LCASE(STR(?label))`,
+    albumsByProducer: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel ?anio
+WHERE {
+  { ?agent :perteneceAProductora ${entityValue} ; :tieneAlbum ?item . }
+  UNION { ?item :producidoPorOrganizacion ${entityValue} . }
+  ?item a ?class .
+  VALUES ?class { :Album :LargaDuracion :ReproduccionExtendida }
+  ${labelSelect("?item")}
+  OPTIONAL { ?item :anioLanzamiento ?anio . }
+  BIND("Album" AS ?typeLabel)
+}
+ORDER BY ?anio LCASE(STR(?label))`,
+    songsByProducer: `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel ?artista
+WHERE {
+  ?agent :perteneceAProductora ${entityValue} ; :interpreta ?item .
+  ${labelSelect("?item")}
+  OPTIONAL { ?agent :nombre ?artista . }
+  BIND("Cancion" AS ?typeLabel)
+}
+ORDER BY LCASE(STR(?label))`
   };
 
-  try {
-    switch (intencion) {
+  const titles = {
+    songsByGenre: `Canciones del genero ${entity.label}.`,
+    artistsByGenre: `Artistas relacionados con el genero ${entity.label}.`,
+    albumsByGenre: `Albumes relacionados con el genero ${entity.label}.`,
+    genreInfluences: `Influencias semanticas relacionadas con ${entity.label}.`,
+    culturalElementsOfGenre: `Elementos culturales asociados a ${entity.label}.`,
+    songsByAgent: `Canciones asociadas a ${entity.label}.`,
+    albumsByAgent: `Albumes asociados a ${entity.label}.`,
+    songsInAlbum: `Canciones incluidas en ${entity.label}.`,
+    producerOfAlbum: `Productora u organizacion asociada a ${entity.label}.`,
+    genreOfAlbum: `Genero musical asociado a ${entity.label}.`,
+    genresByAgent: `Generos interpretados por ${entity.label}.`,
+    eventsByAgent: `Eventos asociados a ${entity.label}.`,
+    eventsInVenue: `Eventos realizados en ${entity.label}.`,
+    venueOfEvent: `Lugar o recinto asociado a ${entity.label}.`,
+    tourOfEvent: `Gira asociada a ${entity.label}.`,
+    artistsInEvent: `Artistas participantes en ${entity.label}.`,
+    setlistOfEvent: `Canciones o setlist de ${entity.label}.`,
+    authorsOfSong: `Autores o compositores de ${entity.label}.`,
+    performersOfSong: `Interpretes de ${entity.label}.`,
+    genreOfSong: `Genero musical de ${entity.label}.`,
+    awardsByAgent: `Reconocimientos asociados a ${entity.label}.`,
+    awardsByWork: `Reconocimientos asociados a ${entity.label}.`,
+    membersOfGroup: `Integrantes de ${entity.label}.`,
+    producerOfAgent: `Productora asociada a ${entity.label}.`,
+    collaborationsOfAgent: `Colaboraciones registradas para ${entity.label}.`,
+    artistsByProducer: `Artistas y grupos asociados a ${entity.label}.`,
+    albumsByProducer: `Albumes asociados a ${entity.label}.`,
+    songsByProducer: `Canciones asociadas a ${entity.label}.`
+  };
 
-      // ── CANCIONES POR GÉNERO ─────────────────────────────────
-      case "CANCIONES_POR_GENERO": {
-        const gIRI = extraerEntidad(consultaOriginal, "genero");
-        if (!gIRI) return res.json({ respuesta: "No reconocí el género. Prueba: pop, salsa, grunge, jazz, rock latino..." });
-        const r = await sparql(`${PREFIX}
-SELECT ?titulo ?nombreArtista
+  return {
+    ...(await runSelect(intent, queries[intent], titles[intent], `No encontre resultados para ${entity.label}.`)),
+    entities: [entity]
+  };
+}
+
+async function rankingLookup(kind) {
+  const queries = {
+    maxAudience: `${PREFIX}
+SELECT ?item ?label ?typeLabel ?publico
 WHERE {
-  ?c a :Cancion ; :perteneceAGenero :${gIRI} .
-  OPTIONAL { ?c :titulo ?titulo . }
-  OPTIONAL {
-    { ?ag :interpreta ?c . } UNION { ?ag :crea ?c . } UNION { ?c :escritaPor ?ag . }
-    ?ag :nombre ?nombreArtista .
+  ?item :cantidadPublico ?publico ; a ?class .
+  FILTER(STRSTARTS(STR(?class), "${NS}"))
+  ${labelSelect("?item")}
+  BIND(REPLACE(STR(?class), "^.*[#/]", "") AS ?typeLabel)
+}
+ORDER BY DESC(xsd:integer(?publico))
+LIMIT 10`,
+    maxConcertAudience: `${PREFIX}
+SELECT ?item ?label ?typeLabel ?publico
+WHERE {
+  ?item :cantidadPublico ?publico ; a :Concierto .
+  ${labelSelect("?item")}
+  BIND("Concierto" AS ?typeLabel)
+}
+ORDER BY DESC(xsd:integer(?publico))
+LIMIT 10`,
+    maxHits: `${PREFIX}
+SELECT ?item ?label ?typeLabel ?hits
+WHERE {
+  ?item :numeroHits ?hits ; a ?class .
+  FILTER(STRSTARTS(STR(?class), "${NS}"))
+  ${labelSelect("?item")}
+  BIND(REPLACE(STR(?class), "^.*[#/]", "") AS ?typeLabel)
+}
+ORDER BY DESC(xsd:integer(?hits))
+LIMIT 10`,
+    maxPopularity: `${PREFIX}
+SELECT ?item ?label ?typeLabel ?popularidad ?hits
+WHERE {
+  ?item :popularidad ?popularidad ; a ?class .
+  FILTER(STRSTARTS(STR(?class), "${NS}"))
+  ${labelSelect("?item")}
+  OPTIONAL { ?item :numeroHits ?hits . }
+  BIND(REPLACE(STR(?class), "^.*[#/]", "") AS ?typeLabel)
+}
+ORDER BY DESC(xsd:integer(?popularidad))
+LIMIT 10`,
+    maxCollaborations: `${PREFIX}
+SELECT ?item ?label ?typeLabel (COUNT(?other) AS ?colaboraciones)
+WHERE {
+  ?item :colaboraCon ?other ; a ?class .
+  FILTER(STRSTARTS(STR(?class), "${NS}"))
+  ${labelSelect("?item")}
+  BIND(REPLACE(STR(?class), "^.*[#/]", "") AS ?typeLabel)
+}
+GROUP BY ?item ?label ?typeLabel
+ORDER BY DESC(?colaboraciones)
+LIMIT 10`,
+    producerArtists: `${PREFIX}
+SELECT ?item ?label ?typeLabel (COUNT(DISTINCT ?artist) AS ?artistas)
+WHERE {
+  ?artist :perteneceAProductora ?item .
+  ${labelSelect("?item")}
+  BIND("Productora" AS ?typeLabel)
+}
+GROUP BY ?item ?label ?typeLabel
+ORDER BY DESC(?artistas)
+LIMIT 10`,
+    producerAlbums: `${PREFIX}
+SELECT ?item ?label ?typeLabel (COUNT(DISTINCT ?album) AS ?albumes)
+WHERE {
+  ?artist :perteneceAProductora ?item ; :tieneAlbum ?album .
+  ${labelSelect("?item")}
+  BIND("Productora" AS ?typeLabel)
+}
+GROUP BY ?item ?label ?typeLabel
+ORDER BY DESC(?albumes)
+LIMIT 10`,
+    producerSongs: `${PREFIX}
+SELECT ?item ?label ?typeLabel (COUNT(DISTINCT ?song) AS ?canciones)
+WHERE {
+  ?artist :perteneceAProductora ?item ; :interpreta ?song .
+  ${labelSelect("?item")}
+  BIND("Productora" AS ?typeLabel)
+}
+GROUP BY ?item ?label ?typeLabel
+ORDER BY DESC(?canciones)
+LIMIT 10`
+  };
+
+  const title = {
+    maxAudience: "Eventos con mayor cantidad de publico.",
+    maxConcertAudience: "Conciertos con mayor cantidad de publico.",
+    maxHits: "Artistas o grupos con mas hits.",
+    maxPopularity: "Artistas o grupos con mayor popularidad.",
+    maxCollaborations: "Artistas o grupos con mas colaboraciones.",
+    producerArtists: "Productoras con mas artistas.",
+    producerAlbums: "Productoras con mas albumes.",
+    producerSongs: "Productoras con mas canciones."
+  }[kind];
+
+  return runSelect(`ranking:${kind}`, queries[kind], title, "No encontre datos suficientes para ese ranking.");
+}
+
+async function yearAlbumLookup(year) {
+  const query = `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel ?anio
+WHERE {
+  ?item a ?class ; :anioLanzamiento ?anio .
+  VALUES ?class { :Album :LargaDuracion :ReproduccionExtendida }
+  FILTER(xsd:integer(?anio) = ${Number(year)})
+  ${labelSelect("?item")}
+  BIND("Album" AS ?typeLabel)
+}
+ORDER BY LCASE(STR(?label))`;
+  return runSelect("albumesPorAnio", query, `Albumes lanzados en ${year}.`, `No encontre albumes lanzados en ${year}.`);
+}
+
+async function numericSongLookup(queryText) {
+  const q = normalizeText(queryText);
+  const comparison = q.match(/(mayor|mas de|superior|arriba de|menor|menos de|inferior|debajo de).*?(\d+)/);
+  if (!comparison) return null;
+
+  const op = ["menor", "menos de", "inferior", "debajo de"].includes(comparison[1]) ? "<" : ">";
+  const value = Number(comparison[2]);
+  let metric = null;
+
+  if (/\btempo|bpm|velocidad\b/.test(q)) {
+    metric = {
+      intent: "tempoComparativo",
+      props: [":tempoBPM"],
+      classes: [":Cancion", ":Single", ":Sencillo"],
+      fact: "bpm",
+      type: "Cancion",
+      title: `Canciones con tempo ${op === ">" ? "mayor" : "menor"} a ${value} BPM.`
+    };
+  } else if (/\bduracion|minutos|segundos|dura\b/.test(q)) {
+    const eventQuery = /\bevento|concierto|festival|gira|tour\b/.test(q);
+    const albumQuery = /\balbum|disco\b/.test(q);
+    metric = {
+      intent: "duracionComparativa",
+      props: eventQuery ? [":duracion", ":duracionEvento"] : albumQuery ? [":duracion", ":duracionAlbum"] : [":duracion", ":duracionCancion"],
+      classes: eventQuery ? [":EventoMusical", ":Evento", ":Concierto", ":Festival", ":GiraMusical"] : albumQuery ? [":Album", ":LargaDuracion", ":ReproduccionExtendida"] : [":Cancion", ":Single", ":Sencillo"],
+      fact: "duracion",
+      type: eventQuery ? "Evento musical" : albumQuery ? "Album" : "Cancion",
+      title: `${eventQuery ? "Eventos" : albumQuery ? "Albumes" : "Canciones"} con duracion ${op === ">" ? "mayor" : "menor"} a ${value}.`
+    };
+  } else if (/\bcapacidad|aforo|caben|personas\b/.test(q)) {
+    metric = {
+      intent: "capacidadComparativa",
+      props: [":capacidad"],
+      classes: [":EspacioMusical"],
+      fact: "capacidad",
+      type: "Espacio musical",
+      title: `Espacios con capacidad ${op === ">" ? "mayor" : "menor"} a ${value}.`
+    };
+  } else if (/\bpublico|asistentes|audiencia\b/.test(q)) {
+    metric = {
+      intent: "publicoComparativo",
+      props: [":cantidadPublico"],
+      classes: [":EventoMusical", ":Evento", ":Concierto", ":Festival", ":GiraMusical"],
+      fact: "publico",
+      type: "Evento musical",
+      title: `Eventos con publico ${op === ">" ? "mayor" : "menor"} a ${value}.`
+    };
+  } else if (/\bhits|exitos\b/.test(q)) {
+    metric = {
+      intent: "hitsComparativo",
+      props: [":numeroHits"],
+      classes: [":Artista", ":GrupoMusical"],
+      fact: "hits",
+      type: "Artista",
+      title: `Artistas o grupos con hits ${op === ">" ? "mayores" : "menores"} a ${value}.`
+    };
+  } else if (/\bpopularidad|popular\b/.test(q)) {
+    metric = {
+      intent: "popularidadComparativa",
+      props: [":popularidad"],
+      classes: [":Artista", ":GrupoMusical"],
+      fact: "popularidad",
+      type: "Artista",
+      title: `Artistas o grupos con popularidad ${op === ">" ? "mayor" : "menor"} a ${value}.`
+    };
   }
-} ORDER BY ?titulo`);
-        if (!r.length) return res.json({ respuesta: `No encontré canciones del género ${gIRI}.` });
-        const lista = r.map((b, i) => {
-          const t = b.titulo?.value || "?";
-          const a = b.nombreArtista?.value || "(sin artista registrado)";
-          return `${i + 1}. ${t} — ${a}`;
-        }).join("\n");
-        return res.json({ respuesta: `Canciones del género ${gIRI}:\n${lista}` });
-      }
 
-      // ── INFO GÉNERO ──────────────────────────────────────────
-      case "INFO_GENERO":
-      case "INFO_GENERO_JAZZ": {
-        const gIRI = intencion === "INFO_GENERO_JAZZ" ? "Jazz" : extraerEntidad(consultaOriginal, "genero");
-        if (!gIRI) return res.json({ respuesta: "No reconocí el género." });
-        const r = await sparql(`${PREFIX}
-SELECT ?nombre ?origen ?epoca ?ritmo ?descripcion ?vestimenta
+  if (!metric) return null;
+  const propValues = metric.props.join(" ");
+  const classValues = metric.classes.join(" ");
+  const query = `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel ?${metric.fact}
 WHERE {
-  :${gIRI} a :GeneroMusical .
-  OPTIONAL { :${gIRI} :nombre ?nombre . }
-  OPTIONAL { :${gIRI} :origen ?origen . }
-  OPTIONAL { :${gIRI} :epoca  ?epoca . }
-  OPTIONAL { :${gIRI} :ritmo  ?ritmo . }
-  OPTIONAL { :${gIRI} :descripcion ?descripcion . }
-  OPTIONAL { :${gIRI} :vestimentaComun ?vestimenta . }
-}`);
-        if (!r.length) return res.json({ respuesta: `No encontré información del género ${gIRI}.` });
-        const b = r[0];
-        const p = [];
-        if (b.nombre?.value) p.push(`Nombre: ${b.nombre.value}`);
-        if (b.origen?.value) p.push(`Origen: ${b.origen.value}`);
-        if (b.epoca?.value) p.push(`Época: ${b.epoca.value}`);
-        if (b.ritmo?.value) p.push(`Ritmo: ${b.ritmo.value}`);
-        if (b.descripcion?.value) p.push(`Descripción: ${b.descripcion.value}`);
-        if (b.vestimenta?.value) p.push(`Vestimenta típica: ${b.vestimenta.value}`);
-        return res.json({ respuesta: p.join("\n") });
-      }
+  VALUES ?property { ${propValues} }
+  VALUES ?class { ${classValues} }
+  ?item ?property ?rawValue ; a ?class .
+  FILTER(xsd:integer(?rawValue) ${op} ${value})
+  BIND(?rawValue AS ?${metric.fact})
+  ${labelSelect("?item")}
+  BIND("${metric.type}" AS ?typeLabel)
+}
+ORDER BY ${op === ">" ? "DESC" : "ASC"}(xsd:integer(?${metric.fact}))`;
+  return runSelect(metric.intent, query, metric.title, "No encontre resultados con ese criterio numerico.");
+}
 
-      // ── LISTAR GÉNEROS ───────────────────────────────────────
-      case "LISTAR_GENEROS": {
-        const r = await sparql(`${PREFIX}
-SELECT ?nombre WHERE { ?g a :GeneroMusical . OPTIONAL { ?g :nombre ?nombre . } } ORDER BY ?nombre`);
-        const lista = r.map((b, i) => `${i + 1}. ${b.nombre?.value || "?"}`).join("\n");
-        return res.json({ respuesta: `Géneros en la ontología:\n${lista}` });
-      }
+async function generalSearch(queryText, catalog) {
+  const qWords = words(queryText).slice(0, 6);
+  const filters = qWords.length
+    ? qWords.map((word) => `CONTAINS(LCASE(STR(?searchText)), "${escapeSparqlString(word)}")`).join(" || ")
+    : `CONTAINS(LCASE(STR(?searchText)), "${escapeSparqlString(normalizeText(queryText))}")`;
 
-      // ── GÉNEROS DE ARTISTA ───────────────────────────────────
-      case "GENEROS_DE_ARTISTA": {
-        const aIRI = extraerEntidad(consultaOriginal, "artista");
-        if (!aIRI) return res.json({ respuesta: "No reconocí el artista o grupo." });
-        const r = await sparql(`${PREFIX}
-SELECT DISTINCT ?nombreGenero
+  const query = `${PREFIX}
+SELECT DISTINCT ?item ?label ?typeLabel ?snippet
 WHERE {
-  { :${aIRI} :interpreta ?c . } UNION { :${aIRI} :crea ?c . }
-  UNION { ?c :escritaPor :${aIRI} . } UNION { ?c :interpreta :${aIRI} . }
-  ?c :perteneceAGenero ?g .
-  OPTIONAL { ?g :nombre ?nombreGenero . }
-} ORDER BY ?nombreGenero`);
-        if (!r.length) return res.json({ respuesta: `No encontré géneros para ${aIRI}.` });
-        const lista = r.map((b, i) => `${i + 1}. ${b.nombreGenero?.value || "?"}`).join("\n");
-        return res.json({ respuesta: `Géneros de ${aIRI}:\n${lista}` });
-      }
-
-      // ── CANCIONES DE ARTISTA ─────────────────────────────────
-      case "CANCIONES_DE_ARTISTA": {
-        const aIRI = extraerEntidad(consultaOriginal, "artista");
-        if (!aIRI) return res.json({ respuesta: "No reconocí el artista o grupo." });
-        const r = await sparql(`${PREFIX}
-SELECT DISTINCT ?titulo ?nombreGenero
-WHERE {
-  { :${aIRI} :interpreta ?c . } UNION { :${aIRI} :crea ?c . }
-  ?c a :Cancion .
-  OPTIONAL { ?c :titulo ?titulo . }
-  OPTIONAL { ?c :perteneceAGenero ?g . ?g :nombre ?nombreGenero . }
-} ORDER BY ?titulo`);
-        if (!r.length) return res.json({ respuesta: `No encontré canciones de ${aIRI}.` });
-        const lista = r.map((b, i) => {
-          const t = b.titulo?.value || "?";
-          const g = b.nombreGenero?.value || "";
-          return `${i + 1}. ${t}${g ? ` (${g})` : ""}`;
-        }).join("\n");
-        return res.json({ respuesta: `Canciones de ${aIRI}:\n${lista}` });
-      }
-
-      // ── AUTOR / COMPOSITOR ───────────────────────────────────
-      case "AUTOR_CANCION": {
-        const cIRI = extraerEntidad(consultaOriginal, "cancion");
-        if (!cIRI) return res.json({ respuesta: "No reconocí la canción." });
-        const r = await sparql(`${PREFIX}
-SELECT ?nombreAutor ?titulo
-WHERE {
-  :${cIRI} :escritaPor ?autor .
-  OPTIONAL { ?autor :nombre ?nombreAutor . }
-  OPTIONAL { :${cIRI} :titulo ?titulo . }
-}`);
-        if (!r.length) return res.json({ respuesta: `No encontré el autor de ${cIRI}.` });
-        const b = r[0];
-        return res.json({ respuesta: `"${b.titulo?.value || cIRI}" fue compuesta por: ${b.nombreAutor?.value || iri2label(b.autor?.value || "")}` });
-      }
-
-      // ── INFO CANCIÓN ─────────────────────────────────────────
-      case "INFO_CANCION": {
-        const cIRI = extraerEntidad(consultaOriginal, "cancion");
-        if (!cIRI) return res.json({ respuesta: "No reconocí la canción." });
-        const r = await sparql(`${PREFIX}
-SELECT ?titulo ?generoNombre ?autor ?anio ?tempo ?afinacion ?duracion ?colaboracion
-WHERE {
-  :${cIRI} a :Cancion .
-  OPTIONAL { :${cIRI} :titulo ?titulo . }
-  OPTIONAL { :${cIRI} :fecha ?anio . }
-  OPTIONAL { :${cIRI} :tempoBPM ?tempo . }
-  OPTIONAL { :${cIRI} :afinacion ?afinacion . }
-  OPTIONAL { :${cIRI} :duracion ?duracion . }
-  OPTIONAL { :${cIRI} :colaboracion ?colaboracion . }
-  OPTIONAL { :${cIRI} :escritaPor ?aut . ?aut :nombre ?autor . }
-  OPTIONAL { :${cIRI} :perteneceAGenero ?g . ?g :nombre ?generoNombre . }
-}`);
-        if (!r.length) return res.json({ respuesta: `No encontré información sobre ${cIRI}.` });
-        const b = r[0]; const p = [];
-        if (b.titulo?.value) p.push(`Título: ${b.titulo.value}`);
-        if (b.generoNombre?.value) p.push(`Género: ${b.generoNombre.value}`);
-        if (b.autor?.value) p.push(`Compositor: ${b.autor.value}`);
-        if (b.anio?.value) p.push(`Año: ${b.anio.value}`);
-        if (b.tempo?.value) p.push(`Tempo: ${b.tempo.value} BPM`);
-        if (b.afinacion?.value) p.push(`Afinación: ${b.afinacion.value}`);
-        if (b.duracion?.value) p.push(`Duración: ${b.duracion.value} seg`);
-        if (b.colaboracion?.value && b.colaboracion.value.toLowerCase() !== "no")
-          p.push(`Colaboración: ${b.colaboracion.value}`);
-        return res.json({ respuesta: p.join("\n") });
-      }
-
-      // ── ÁLBUMES DE ARTISTA ───────────────────────────────────
-      case "ALBUMES_DE_ARTISTA": {
-        const aIRI = extraerEntidad(consultaOriginal, "artista");
-        if (!aIRI) return res.json({ respuesta: "No reconocí el artista o grupo." });
-        const r = await sparql(`${PREFIX}
-SELECT DISTINCT ?titulo ?anio ?generoNombre
-WHERE {
-  { :${aIRI} :tieneAlbum ?album . } UNION {
-    ?album a :Album ; :agenteAlbum ?ag .
-    FILTER(CONTAINS(LCASE(STR(?ag)), LCASE("${aIRI}")))
-  }
-  ?album a :Album .
-  OPTIONAL { ?album :titulo ?titulo . }
-  OPTIONAL { ?album :anioLanzamiento ?anio . }
-  OPTIONAL { ?album :perteneceAGenero ?g . ?g :nombre ?generoNombre . }
-} ORDER BY ?anio`);
-        if (!r.length) return res.json({ respuesta: `No encontré álbumes de ${aIRI}.` });
-        const lista = r.map((b, i) => {
-          const t = b.titulo?.value || "?";
-          const a = b.anio?.value || "?";
-          const g = b.generoNombre?.value || "";
-          return `${i + 1}. ${t} (${a})${g ? ` — ${g}` : ""}`;
-        }).join("\n");
-        return res.json({ respuesta: `Álbumes de ${aIRI}:\n${lista}` });
-      }
-
-      // ── ÁLBUMES POR AÑO ──────────────────────────────────────
-      case "ALBUMES_POR_ANIO": {
-        const match = consultaOriginal.match(/\b(19|20)\d{2}\b/);
-        if (!match) return res.json({ respuesta: "No encontré un año en tu consulta (ej: 1991)." });
-        const anio = parseInt(match[0]);
-        const r = await sparql(`${PREFIX}
-SELECT ?titulo ?agenteAlbum
-WHERE {
-  ?album a :Album ; :anioLanzamiento ${anio} .
-  OPTIONAL { ?album :titulo ?titulo . }
-  OPTIONAL { ?album :agenteAlbum ?agenteAlbum . }
-}`);
-        if (!r.length) return res.json({ respuesta: `No hay álbumes del año ${anio} en la ontología.` });
-        const lista = r.map((b, i) => `${i + 1}. ${b.titulo?.value || "?"} — ${b.agenteAlbum?.value || "?"}`).join("\n");
-        return res.json({ respuesta: `Álbumes de ${anio}:\n${lista}` });
-      }
-
-      // ── CONCIERTO CON MÁS PÚBLICO ────────────────────────────
-      // CORRECCIÓN: buscar a :Concierto y a :Festival por separado
-      // (Fuseki sin razonador no infiere Concierto subClassOf Evento subClassOf EventoMusical)
-      case "CONCIERTO_MAS_PUBLICO": {
-        const r = await sparql(`${PREFIX}
-SELECT ?nombre ?publico ?lugar
-WHERE {
-  { ?e a :Concierto . } UNION { ?e a :Festival . } UNION { ?e a :GiraMusical . }
-  ?e :cantidadPublico ?publico .
-  OPTIONAL { ?e :nombre ?nombre . }
-  OPTIONAL { ?e :lugar  ?lugar . }
-} ORDER BY DESC(?publico) LIMIT 1`);
-        if (!r.length) return res.json({ respuesta: "No encontré datos de público." });
-        const b = r[0];
-        return res.json({ respuesta: `El evento con más público fue "${b.nombre?.value || "?"}"${b.lugar?.value ? ` en ${b.lugar.value}` : ""} con ${parseInt(b.publico.value).toLocaleString()} asistentes.` });
-      }
-
-      // ── CONCIERTOS DE UN ARTISTA ─────────────────────────────
-      // CORRECCIÓN: :participaEnEvento está en el artista, apunta al evento
-      case "CONCIERTOS_DE_ARTISTA": {
-        const aIRI = extraerEntidad(consultaOriginal, "artista");
-        if (!aIRI) return res.json({ respuesta: "No reconocí el artista." });
-        const r = await sparql(`${PREFIX}
-SELECT ?nombre ?lugar ?publico ?gira ?duracion ?artistas ?lista ?espacioNombre
-WHERE {
-  :${aIRI} :participaEnEvento ?e .
-  OPTIONAL { ?e :nombre              ?nombre . }
-  OPTIONAL { ?e :lugar               ?lugar . }
-  OPTIONAL { ?e :cantidadPublico     ?publico . }
-  OPTIONAL { ?e :gira                ?gira . }
-  OPTIONAL { ?e :duracion            ?duracion . }
-  OPTIONAL { ?e :cantidadDeArtistas  ?artistas . }
-  OPTIONAL { ?e :listaDeCanciones    ?lista . }
-  OPTIONAL { ?e :seRealizaEn ?esp . ?esp :nombre ?espacioNombre . }
-} ORDER BY ?nombre`);
-        if (!r.length) return res.json({ respuesta: `No encontré eventos de ${aIRI}.` });
-        const lista = r.map((b, i) => {
-          const n = b.nombre?.value || "?";
-          const l = b.espacioNombre?.value || b.lugar?.value || "";
-          const p = b.publico?.value ? ` — ${parseInt(b.publico.value).toLocaleString()} asistentes` : "";
-          const g = b.gira?.value && b.gira.value.toLowerCase() !== "no" ? ` | gira: ${b.gira.value}` : "";
-          const d = b.duracion?.value ? ` | ${b.duracion.value} min` : "";
-          const ar = b.artistas?.value ? ` | ${b.artistas.value} artistas` : "";
-          return `${i + 1}. ${n}${l ? ` (${l})` : ""}${p}${g}${d}${ar}`;
-        }).join("\n");
-        return res.json({ respuesta: `Eventos de ${aIRI}:\n${lista}` });
-      }
-
-      // ── LISTAR TODOS LOS EVENTOS ─────────────────────────────
-      case "LISTAR_EVENTOS": {
-        const r = await sparql(`${PREFIX}
-SELECT DISTINCT ?e ?nombre ?tipo ?publico ?lugar ?gira ?duracion ?artistas ?espacioNombre
-WHERE {
-  { ?e a :Concierto  . BIND("Concierto" AS ?tipo) }
-  UNION
-  { ?e a :Festival   . BIND("Festival"  AS ?tipo) }
-  UNION
-  { ?e a :GiraMusical . BIND("Gira"     AS ?tipo) }
-  ?e :nombre ?nombre .
-  OPTIONAL { ?e :cantidadPublico     ?publico . }
-  OPTIONAL { ?e :lugar               ?lugar . }
-  OPTIONAL { ?e :gira                ?gira . }
-  OPTIONAL { ?e :duracion            ?duracion . }
-  OPTIONAL { ?e :cantidadDeArtistas  ?artistas . }
-  OPTIONAL { ?e :seRealizaEn ?esp . ?esp :nombre ?espacioNombre . }
-} ORDER BY ?nombre`);
-        if (!r.length) return res.json({ respuesta: "No encontré eventos." });
-        const lista = r.map((b, i) => {
-          const l = b.espacioNombre?.value || b.lugar?.value || "";
-          const p = b.publico?.value ? ` — ${parseInt(b.publico.value).toLocaleString()} asistentes` : "";
-          const g = b.gira?.value && b.gira.value.toLowerCase() !== "no" ? ` | gira: ${b.gira.value}` : "";
-          const d = b.duracion?.value ? ` | ${b.duracion.value} min` : "";
-          const ar = b.artistas?.value ? ` | ${b.artistas.value} art.` : "";
-          return `${i + 1}. [${b.tipo?.value}] ${b.nombre?.value}${l ? ` (${l})` : ""}${p}${g}${d}${ar}`;
-        }).join("\n");
-        return res.json({ respuesta: `Eventos en la ontología:\n${lista}` });
-      }
-
-      // ── SETLIST DE UN CONCIERTO ──────────────────────────────
-      case "SETLIST_CONCIERTO": {
-        const eIRI = extraerEntidad(consultaOriginal, "evento");
-        const aIRI = extraerEntidad(consultaOriginal, "artista");
-        // Si dieron nombre de artista, buscar su concierto
-        if (!eIRI && aIRI) {
-          const r = await sparql(`${PREFIX}
-SELECT ?tituloCancion ?nombreConcierto
-WHERE {
-  :${aIRI} :participaEnEvento ?e .
-  ?e :tieneCancionEnSetlist ?c .
-  OPTIONAL { ?c :titulo ?tituloCancion . }
-  OPTIONAL { ?e :nombre ?nombreConcierto . }
-} ORDER BY ?tituloCancion`);
-          if (!r.length) return res.json({ respuesta: `No encontré setlist de ${aIRI}.` });
-          const lista = r.map((b, i) => `${i + 1}. ${b.tituloCancion?.value || "?"}`).join("\n");
-          return res.json({ respuesta: `Setlist de ${aIRI}:\n${lista}` });
-        }
-        if (!eIRI) return res.json({ respuesta: "No reconocí el concierto. Prueba: 'setlist concierto Soda Stereo'" });
-        const r = await sparql(`${PREFIX}
-SELECT ?tituloCancion
-WHERE {
-  :${eIRI} :tieneCancionEnSetlist ?c .
-  OPTIONAL { ?c :titulo ?tituloCancion . }
-} ORDER BY ?tituloCancion`);
-        if (!r.length) return res.json({ respuesta: `No encontré setlist de ${eIRI}.` });
-        const lista = r.map((b, i) => `${i + 1}. ${b.tituloCancion?.value || "?"}`).join("\n");
-        return res.json({ respuesta: `Setlist de ${eIRI}:\n${lista}` });
-      }
-
-      // ── ARTISTAS EN UN EVENTO ────────────────────────────────
-      case "ARTISTAS_EN_EVENTO": {
-        const eIRI = extraerEntidad(consultaOriginal, "evento");
-        if (!eIRI) return res.json({ respuesta: "No reconocí el evento. Ejemplos: Vive Latino, Festival Andino, Noche Latina NY." });
-        const r = await sparql(`${PREFIX}
-SELECT ?nombreArtista
-WHERE {
-  ?artista :participaEnEvento :${eIRI} .
-  OPTIONAL { ?artista :nombre ?nombreArtista . }
-} ORDER BY ?nombreArtista`);
-        if (!r.length) return res.json({ respuesta: `No encontré artistas en ${eIRI}.` });
-        const lista = r.map((b, i) => `${i + 1}. ${b.nombreArtista?.value || "?"}`).join("\n");
-        return res.json({ respuesta: `Artistas en ${eIRI}:\n${lista}` });
-      }
-
-      // ── INFO DE UN EVENTO ────────────────────────────────────
-      // ── PROPIEDAD ESPECÍFICA DE UN EVENTO ─────────────────────
-      // Detecta qué propiedad pide el usuario y busca el evento por nombre
-      case "PROP_EVENTO":
-      case "INFO_EVENTO": {
-        const c2 = norm(consultaOriginal);
-
-        // 1. Detectar qué propiedad pide el usuario
-        let propiedadPedida = "info"; // por defecto: todo
-        if (/^lugar|lugar (de|del?|del? concierto)|donde (fue|se realizo|ocurrio)|en que lugar/.test(c2))
-          propiedadPedida = "lugar";
-        else if (/^gira|gira (de|del?)|a que gira|de que (gira|tour)/.test(c2))
-          propiedadPedida = "gira";
-        else if (/^canciones?|^setlist|canciones? (de|del?)|lista de canciones?|setlist (de|del?)/.test(c2))
-          propiedadPedida = "canciones";
-
-        // 2. Extraer nombre del evento eliminando la palabra clave
-        const nombreEvento = c2
-          .replace(/^lugar (de|del?)?|^gira (de|del?)?|^canciones? (de|del?)?|^setlist (de|del?)?|^lista de canciones? (de|del?)?/, "")
-          .replace(/lugar (del? )?(concierto|festival|gira|tour|evento) (de|del?)?/, "")
-          .replace(/gira (del? )?(concierto|festival|evento) (de|del?)?/, "")
-          .replace(/canciones? (del? )?(concierto|festival|gira|tour|evento) (de|del?)?/, "")
-          .replace(/informacion (del?|sobre el?|de la|sobre la) (concierto|festival|gira|tour|evento)?/, "")
-          .replace(/datos (del?|sobre el?) (concierto|festival|gira|tour|evento)?/, "")
-          .replace(/donde (fue|se realizo|ocurrio) (el|la)?/, "")
-          .replace(/a que (gira|tour) (pertenece|pertenecia|es|fue)?/, "")
-          .replace(/de que (gira|tour) (es|fue)?/, "")
-          .replace(/[?¿]/g, "").trim();
-
-        if (!nombreEvento || nombreEvento.length < 3) {
-          return res.json({ respuesta: "No reconocí el evento. Ejemplos: 'lugar de Noche Latina NY', 'gira del Vive Latino', 'canciones del Festival Andino'." });
-        }
-
-        // 3. Buscar el evento por nombre en texto libre
-        const r = await sparql(`${PREFIX}
-SELECT ?nombre ?lugar ?gira ?lista
-WHERE {
-  { ?e a :Concierto . } UNION { ?e a :Festival . } UNION { ?e a :GiraMusical . }
-  ?e :nombre ?nombre .
-  FILTER(CONTAINS(LCASE(STR(?nombre)), "${nombreEvento}"))
-  OPTIONAL { ?e :lugar             ?lugar . }
-  OPTIONAL { ?e :gira              ?gira . }
-  OPTIONAL { ?e :listaDeCanciones  ?lista . }
-} LIMIT 1`);
-
-        if (!r.length) {
-          return res.json({ respuesta: `No encontré ningún evento con el nombre "${nombreEvento}". Prueba con: Noche Latina NY, Vive Latino, Festival Andino, Concierto Soda Monumental, Shakira en MetLife, Tour de la Furia, Nevermind Tour.` });
-        }
-
-        const b = r[0];
-        const evNombre = b.nombre?.value || nombreEvento;
-
-        // 4. Devolver solo la propiedad pedida
-        if (propiedadPedida === "lugar") {
-          const val = b.lugar?.value;
-          return res.json({ respuesta: val ? val : `No hay datos de lugar para ${evNombre}.` });
-        }
-        if (propiedadPedida === "gira") {
-          const val = b.gira?.value;
-          return res.json({ respuesta: (val && val.toLowerCase() !== "no") ? val : `${evNombre} no pertenece a ninguna gira.` });
-        }
-        if (propiedadPedida === "canciones") {
-          const val = b.lista?.value;
-          return res.json({ respuesta: val ? val : `No hay lista de canciones para ${evNombre}.` });
-        }
-
-        // info completa
-        const p = [];
-        if (b.lugar?.value) p.push(`Lugar: ${b.lugar.value}`);
-        if (b.gira?.value && b.gira.value.toLowerCase() !== "no") p.push(`Gira: ${b.gira.value}`);
-        if (b.lista?.value) p.push(`Canciones: ${b.lista.value}`);
-        return res.json({
-          respuesta: `${evNombre}
-${p.join("\n")}`
-        });
-      }
-
-
-      // ── EVENTOS EN UN ESPACIO ────────────────────────────────
-      case "EVENTOS_EN_ESPACIO": {
-        const espIRI = extraerEntidad(consultaOriginal, "espacio");
-        if (!espIRI) return res.json({ respuesta: "No reconocí el espacio. Ejemplos: Foro Sol, Teatro Colón, MetLife Stadium." });
-        const r = await sparql(`${PREFIX}
-SELECT ?nombreEvento ?tipo
-WHERE {
-  { ?e a :Concierto . BIND("Concierto" AS ?tipo) }
-  UNION
-  { ?e a :Festival  . BIND("Festival" AS ?tipo) }
-  ?e :seRealizaEn :${espIRI} .
-  OPTIONAL { ?e :nombre ?nombreEvento . }
-} ORDER BY ?nombreEvento`);
-        if (!r.length) return res.json({ respuesta: `No encontré eventos en ${espIRI}.` });
-        const lista = r.map((b, i) => `${i + 1}. [${b.tipo?.value || "?"}] ${b.nombreEvento?.value || "?"}`).join("\n");
-        return res.json({ respuesta: `Eventos en ${espIRI}:\n${lista}` });
-      }
-
-      // ── LISTAR ESPACIOS MUSICALES ────────────────────────────
-      case "LISTAR_ESPACIOS": {
-        const r = await sparql(`${PREFIX}
-SELECT ?nombre ?ciudad ?pais ?tipo ?capacidad
-WHERE {
-  ?e a :EspacioMusical .
-  OPTIONAL { ?e :nombre ?nombre . }
-  OPTIONAL { ?e :ciudad ?ciudad . }
-  OPTIONAL { ?e :pais ?pais . }
-  OPTIONAL { ?e :tipo ?tipo . }
-  OPTIONAL { ?e :capacidad ?capacidad . }
-} ORDER BY ?nombre`);
-        if (!r.length) return res.json({ respuesta: "No encontré espacios musicales." });
-        const lista = r.map((b, i) => {
-          const n = b.nombre?.value || "?";
-          const c = b.ciudad?.value || ""; const pa = b.pais?.value || "";
-          const t = b.tipo?.value || ""; const cap = b.capacidad?.value || "";
-          return `${i + 1}. ${n}${t ? ` [${t}]` : ""} — ${c}, ${pa}${cap ? ` — cap. ${parseInt(cap).toLocaleString()}` : ""}`;
-        }).join("\n");
-        return res.json({ respuesta: `Espacios musicales:\n${lista}` });
-      }
-
-      // ── CAPACIDAD DE UN ESPACIO ──────────────────────────────
-      case "CAPACIDAD_ESPACIO": {
-        const espIRI = extraerEntidad(consultaOriginal, "espacio");
-        if (!espIRI) return res.json({ respuesta: "No reconocí el espacio. Ejemplos: Foro Sol, Teatro Colón, MetLife Stadium." });
-        const r = await sparql(`${PREFIX}
-SELECT ?nombre ?capacidad ?tipo
-WHERE {
-  :${espIRI} a :EspacioMusical ; :capacidad ?capacidad .
-  OPTIONAL { :${espIRI} :nombre ?nombre . }
-  OPTIONAL { :${espIRI} :tipo   ?tipo . }
-}`);
-        if (!r.length) return res.json({ respuesta: `No encontré capacidad de ${espIRI}.` });
-        const b = r[0];
-        return res.json({ respuesta: `${b.nombre?.value || espIRI}${b.tipo?.value ? ` (${b.tipo.value})` : ""} tiene capacidad para ${parseInt(b.capacidad.value).toLocaleString()} personas.` });
-      }
-
-      // ── UBICACIÓN DE UN ESPACIO ──────────────────────────────
-      case "UBICACION_ESPACIO": {
-        const espIRI = extraerEntidad(consultaOriginal, "espacio");
-        if (!espIRI) return res.json({ respuesta: "No reconocí el espacio. Ejemplos: Foro Sol, Teatro Colón, MetLife Stadium." });
-        const r = await sparql(`${PREFIX}
-SELECT ?nombre ?ciudad ?pais
-WHERE {
-  :${espIRI} a :EspacioMusical .
-  OPTIONAL { :${espIRI} :nombre ?nombre . }
-  OPTIONAL { :${espIRI} :ciudad ?ciudad . }
-  OPTIONAL { :${espIRI} :pais   ?pais . }
-}`);
-        if (!r.length) return res.json({ respuesta: `No encontré ubicación de ${espIRI}.` });
-        const b = r[0];
-        return res.json({ respuesta: `${b.nombre?.value || espIRI} está en ${b.ciudad?.value || "?"}, ${b.pais?.value || "?"}.` });
-      }
-
-      // ── INFO COMPLETA DE UN ESPACIO ──────────────────────────
-      case "INFO_ESPACIO": {
-        const espIRI = extraerEntidad(consultaOriginal, "espacio");
-        if (!espIRI) return res.json({ respuesta: "No reconocí el espacio. Ejemplos: Foro Sol, Teatro Colón, MetLife Stadium." });
-        const r = await sparql(`${PREFIX}
-SELECT ?nombre ?ciudad ?pais ?tipo ?capacidad
-WHERE {
-  :${espIRI} a :EspacioMusical .
-  OPTIONAL { :${espIRI} :nombre ?nombre . }
-  OPTIONAL { :${espIRI} :ciudad ?ciudad . }
-  OPTIONAL { :${espIRI} :pais   ?pais . }
-  OPTIONAL { :${espIRI} :tipo   ?tipo . }
-  OPTIONAL { :${espIRI} :capacidad ?capacidad . }
-}`);
-        if (!r.length) return res.json({ respuesta: `No encontré información de ${espIRI}.` });
-        const b = r[0]; const p = [];
-        if (b.nombre?.value) p.push(`Nombre: ${b.nombre.value}`);
-        if (b.tipo?.value) p.push(`Tipo: ${b.tipo.value}`);
-        if (b.ciudad?.value) p.push(`Ciudad: ${b.ciudad.value}`);
-        if (b.pais?.value) p.push(`País: ${b.pais.value}`);
-        if (b.capacidad?.value) p.push(`Capacidad: ${parseInt(b.capacidad.value).toLocaleString()} personas`);
-        return res.json({ respuesta: p.join("\n") });
-      }
-
-      // ── GIRAS DE UN ARTISTA ──────────────────────────────────
-      case "GIRAS_DE_ARTISTA": {
-        const aIRI = extraerEntidad(consultaOriginal, "artista");
-        if (!aIRI) return res.json({ respuesta: "No reconocí el artista." });
-        const r = await sparql(`${PREFIX}
-SELECT DISTINCT ?nombreGira
-WHERE {
-  :${aIRI} :participaEnEvento ?e .
-  ?e :formaParteDeGira ?gira .
-  OPTIONAL { ?gira :nombre ?nombreGira . }
-  BIND(IF(BOUND(?nombreGira), ?nombreGira, STRAFTER(STR(?gira), "#")) AS ?nombreGira)
-} ORDER BY ?nombreGira`);
-        if (!r.length) return res.json({ respuesta: `No encontré giras de ${aIRI}.` });
-        const lista = r.map((b, i) => `${i + 1}. ${b.nombreGira?.value || "?"}`).join("\n");
-        return res.json({ respuesta: `Giras de ${aIRI}:\n${lista}` });
-      }
-
-      // ── CONCIERTOS DE UNA GIRA ───────────────────────────────
-      case "CONCIERTOS_DE_GIRA": {
-        const gIRI = extraerEntidad(consultaOriginal, "gira");
-        if (!gIRI) return res.json({ respuesta: "No reconocí la gira. Ejemplos: Tour de la Furia, Nevermind Tour." });
-        const r = await sparql(`${PREFIX}
-SELECT ?nombre ?lugar ?publico
-WHERE {
-  ?e :formaParteDeGira :${gIRI} .
-  OPTIONAL { ?e :nombre ?nombre . }
-  OPTIONAL { ?e :lugar  ?lugar . }
-  OPTIONAL { ?e :cantidadPublico ?publico . }
-} ORDER BY ?nombre`);
-        if (!r.length) return res.json({ respuesta: `No encontré conciertos de la gira ${gIRI}.` });
-        const lista = r.map((b, i) => {
-          const l = b.lugar?.value || "";
-          const p = b.publico?.value ? ` — ${parseInt(b.publico.value).toLocaleString()} asistentes` : "";
-          return `${i + 1}. ${b.nombre?.value || "?"}${l ? ` (${l})` : ""}${p}`;
-        }).join("\n");
-        return res.json({ respuesta: `Conciertos de la gira ${gIRI}:\n${lista}` });
-      }
-
-      // ── ARTISTAS POR GÉNERO ──────────────────────────────────
-      case "ARTISTAS_POR_GENERO": {
-        const gIRI = extraerEntidad(consultaOriginal, "genero");
-        if (!gIRI) return res.json({ respuesta: "No reconocí el género." });
-        const r = await sparql(`${PREFIX}
-SELECT DISTINCT ?nombre
-WHERE {
-  ?cancion :perteneceAGenero :${gIRI} .
   {
-    { ?ag :interpreta ?cancion . } UNION { ?ag :crea ?cancion . }
-    UNION { ?cancion :escritaPor ?ag . } UNION { ?cancion :interpreta ?ag . }
+    ?item a ?class .
+    FILTER(STRSTARTS(STR(?item), "${NS}"))
+    OPTIONAL { ?item :nombre ?name . }
+    OPTIONAL { ?item :titulo ?title . }
+    OPTIONAL { ?item :descripcion ?description . }
+    BIND(COALESCE(?title, ?name, ?description, REPLACE(STR(?item), "^.*[#/]", "")) AS ?searchText)
+    BIND(STR(?searchText) AS ?snippet)
+    BIND(REPLACE(STR(?class), "^.*[#/]", "") AS ?typeLabel)
+    ${labelSelect("?item")}
+    FILTER(${filters})
   }
-  { ?ag a :Artista . } UNION { ?ag a :GrupoMusical . }
-  OPTIONAL { ?ag :nombre ?nombre . }
-} ORDER BY ?nombre`);
-        if (!r.length) return res.json({ respuesta: `No encontré artistas del género ${gIRI}.` });
-        const lista = r.map((b, i) => `${i + 1}. ${b.nombre?.value || "?"}`).join("\n");
-        return res.json({ respuesta: `Artistas del género ${gIRI}:\n${lista}` });
-      }
+  UNION
+  {
+    ?item ?property ?literal .
+    FILTER(STRSTARTS(STR(?item), "${NS}"))
+    FILTER(isLiteral(?literal))
+    BIND(STR(?literal) AS ?searchText)
+    FILTER(${filters})
+    ${labelSelect("?item")}
+    OPTIONAL { ?item a ?class . FILTER(STRSTARTS(STR(?class), "${NS}")) BIND(REPLACE(STR(?class), "^.*[#/]", "") AS ?typeLabel) }
+    BIND(CONCAT(REPLACE(STR(?property), "^.*[#/]", ""), ": ", STR(?literal)) AS ?snippet)
+  }
+}
+LIMIT 80`;
 
-      // ── ARTISTA CON MÁS HITS ─────────────────────────────────
-      // CORRECCIÓN: Fuseki no infiere subclases → buscar :Artista y :GrupoMusical explícitamente
-      case "ARTISTA_MAS_HITS": {
-        const r = await sparql(`${PREFIX}
-SELECT ?nombre ?hits
-WHERE {
-  { ?a a :Artista . } UNION { ?a a :GrupoMusical . }
-  ?a :numeroHits ?hits .
-  OPTIONAL { ?a :nombre ?nombre . }
-} ORDER BY DESC(?hits) LIMIT 5`);
-        if (!r.length) return res.json({ respuesta: "No encontré datos de hits." });
-        const lista = r.map((b, i) => `${i + 1}. ${b.nombre?.value || "?"} — ${b.hits.value} hits`).join("\n");
-        return res.json({ respuesta: `Artistas y grupos con más hits:\n${lista}` });
-      }
+  const rows = await sparql(query);
+  const entities = findEntities(queryText, catalog);
+  const results = rows.map((row) => ({
+    title: binding(row, "label") || localName(binding(row, "item")),
+    type: binding(row, "typeLabel") || "Recurso",
+    iri: binding(row, "item"),
+    summary: binding(row, "snippet"),
+    score: scoreEntity(queryText, {
+      label: binding(row, "label"),
+      normalizedLabel: normalizeText(binding(row, "label")),
+      local: localName(binding(row, "item")),
+      normalizedLocal: normalizeText(localName(binding(row, "item"))),
+      types: [binding(row, "typeLabel")]
+    })
+  })).sort((a, b) => b.score - a.score).slice(0, 20);
 
-      // ── ARTISTA CON MÁS COLABORACIONES ──────────────────────
-      case "ARTISTA_MAS_COLABORACIONES": {
-        const r = await sparql(`${PREFIX}
-SELECT ?nombre (COUNT(?otro) AS ?total)
-WHERE {
-  { ?a a :Artista . } UNION { ?a a :GrupoMusical . }
-  ?a :colaboraCon ?otro .
-  OPTIONAL { ?a :nombre ?nombre . }
-} GROUP BY ?a ?nombre ORDER BY DESC(?total) LIMIT 5`);
-        if (!r.length) return res.json({ respuesta: "No encontré datos de colaboraciones." });
-        const lista = r.map((b, i) => `${i + 1}. ${b.nombre?.value || "?"} — ${b.total.value} colaboraciones`).join("\n");
-        return res.json({ respuesta: `Artistas con más colaboraciones:\n${lista}` });
-      }
+  return {
+    intent: "busquedaGeneral",
+    answer: results.length
+      ? `Encontre ${results.length} resultado(s) semanticos relacionados con "${queryText}".`
+      : `No encontre resultados directos para "${queryText}". Prueba con nombres como Shakira, Jazz, Soda Stereo, Teatro Colon o preguntas sobre canciones, albumes, eventos y premios.`,
+    entities,
+    results,
+    sparql: query.trim()
+  };
+}
 
-      // ── PAÍS DE ORIGEN ───────────────────────────────────────
-      case "PAIS_ORIGEN": {
-        const aIRI = extraerEntidad(consultaOriginal, "artista");
-        if (!aIRI) return res.json({ respuesta: "No reconocí el artista o grupo." });
-        const r = await sparql(`${PREFIX}
-SELECT ?nombre ?pais WHERE {
-  :${aIRI} :paisOrigen ?pais .
-  OPTIONAL { :${aIRI} :nombre ?nombre . }
-}`);
-        if (!r.length) return res.json({ respuesta: `No encontré el país de origen de ${aIRI}.` });
-        const b = r[0];
-        return res.json({ respuesta: `${b.nombre?.value || aIRI} es de ${b.pais.value}.` });
-      }
+async function semanticSearch(queryText, options = {}) {
+  const query = String(queryText || "").trim();
+  if (!query) {
+    return {
+      intent: "vacio",
+      answer: "Escribe una consulta para buscar en la ontologia.",
+      entities: [],
+      results: []
+    };
+  }
 
-      // ── COLABORACIONES DE UN ARTISTA ─────────────────────────
-      case "COLABORACIONES": {
-        const aIRI = extraerEntidad(consultaOriginal, "artista");
-        if (!aIRI) return res.json({ respuesta: "No reconocí el artista." });
-        const r = await sparql(`${PREFIX}
-SELECT ?nombreColab WHERE {
-  :${aIRI} :colaboraCon ?colab .
-  OPTIONAL { ?colab :nombre ?nombreColab . }
-}`);
-        if (!r.length) return res.json({ respuesta: `No encontré colaboraciones de ${aIRI}.` });
-        const lista = r.map((b, i) => `${i + 1}. ${b.nombreColab?.value || "?"}`).join("\n");
-        return res.json({ respuesta: `Colaboraciones de ${aIRI}:\n${lista}` });
-      }
+  const catalog = await loadCatalog(Boolean(options.refresh));
+  const entities = findEntities(query, catalog);
+  const primaryEntity = entities[0];
+  const ranking = detectRanking(query);
+  const propertyIntent = detectPropertyIntent(query);
+  const relationIntent = detectRelationIntent(query, primaryEntity);
+  const classTarget = detectClassTarget(query);
+  const profileIntent = wantsProfile(query);
+  const year = query.match(/\b(19|20)\d{2}\b/)?.[0];
 
-      // ── INTEGRANTES DE UN GRUPO ──────────────────────────────
-      case "INTEGRANTES_GRUPO": {
-        const aIRI = extraerEntidad(consultaOriginal, "artista");
-        if (!aIRI) return res.json({ respuesta: "No reconocí el grupo." });
-        const r = await sparql(`${PREFIX}
-SELECT ?nombreIntegrante WHERE {
-  :${aIRI} :tieneIntegrante ?i .
-  OPTIONAL { ?i :nombre ?nombreIntegrante . }
-}`);
-        if (!r.length) return res.json({ respuesta: `No encontré integrantes de ${aIRI}.` });
-        const lista = r.map((b, i) => `${i + 1}. ${b.nombreIntegrante?.value || "?"}`).join("\n");
-        return res.json({ respuesta: `Integrantes de ${aIRI}:\n${lista}` });
-      }
+  let result;
+  const numericResult = await numericSongLookup(query);
+  if (numericResult) result = numericResult;
+  else if (ranking) result = await rankingLookup(ranking);
+  else if (year && /\balbum|albumes|disco|lanzad/.test(normalizeText(query))) result = await yearAlbumLookup(year);
+  else if (wantsList(query) && classTarget) result = await listByClass(classTarget);
+  else if (relationIntent) result = await relationLookup(relationIntent, primaryEntity);
+  else if (profileIntent && primaryEntity && (!propertyIntent || propertyIntent.key === "descripcion")) result = await profileLookup(primaryEntity);
+  else if (propertyIntent && primaryEntity) result = await propertyLookup(primaryEntity, propertyIntent);
+  else if (primaryEntity && primaryEntity.score >= 80) result = await profileLookup(primaryEntity);
+  else result = await generalSearch(query, catalog);
 
-      // ── GRUPO MÁS EXITOSO ────────────────────────────────────
-      case "GRUPO_MAS_EXITOSO": {
-        const r = await sparql(`${PREFIX}
-SELECT ?nombre ?popularidad ?hits ?pais WHERE {
-  ?g a :GrupoMusical ; :popularidad ?popularidad ; :numeroHits ?hits .
-  OPTIONAL { ?g :nombre ?nombre . }
-  OPTIONAL { ?g :paisOrigen ?pais . }
-} ORDER BY DESC(?popularidad) DESC(?hits) LIMIT 3`);
-        const lista = r.map((b, i) =>
-          `${i + 1}. ${b.nombre?.value || "?"}${b.pais?.value ? ` (${b.pais.value})` : ""} — popularidad: ${b.popularidad?.value}, hits: ${b.hits?.value}`
-        ).join("\n");
-        return res.json({ respuesta: `Grupos más exitosos:\n${lista}` });
-      }
+  return {
+    query,
+    dataset: FUSEKI_URL,
+    catalog: catalog.stats,
+    ...result,
+    entities: result.entities || entities
+  };
+}
 
-      // ── PRODUCTORAS ──────────────────────────────────────────
-      case "PRODUCTORA_MAS_ARTISTAS": {
-        const r = await sparql(`${PREFIX}
-SELECT ?productora (COUNT(DISTINCT ?ag) AS ?total)
-WHERE { ?ag :perteneceAProductora ?productora . }
-GROUP BY ?productora ORDER BY DESC(?total) LIMIT 3`);
-        const lista = r.map((b, i) => `${i + 1}. ${iri2label(b.productora.value)} — ${b.total.value} artistas`).join("\n");
-        return res.json({ respuesta: `Productoras con más artistas:\n${lista}` });
-      }
-      case "PRODUCTORA_MAS_MUSICA": {
-        const r = await sparql(`${PREFIX}
-SELECT ?productora (COUNT(DISTINCT ?c) AS ?total)
-WHERE { ?ag :perteneceAProductora ?productora ; :interpreta ?c . }
-GROUP BY ?productora ORDER BY DESC(?total) LIMIT 3`);
-        const lista = r.map((b, i) => `${i + 1}. ${iri2label(b.productora.value)} — ${b.total.value} canciones`).join("\n");
-        return res.json({ respuesta: `Productoras con más música:\n${lista}` });
-      }
-      case "PRODUCTORA_MAS_ALBUMES": {
-        const r = await sparql(`${PREFIX}
-SELECT ?productora (COUNT(DISTINCT ?al) AS ?total)
-WHERE { ?ag :perteneceAProductora ?productora ; :tieneAlbum ?al . }
-GROUP BY ?productora ORDER BY DESC(?total) LIMIT 3`);
-        const lista = r.map((b, i) => `${i + 1}. ${iri2label(b.productora.value)} — ${b.total.value} álbumes`).join("\n");
-        return res.json({ respuesta: `Productoras con más álbumes:\n${lista}` });
-      }
-      case "PRODUCTORA_DE_ARTISTA": {
-        const aIRI = extraerEntidad(consultaOriginal, "artista");
-        if (!aIRI) return res.json({ respuesta: "No reconocí el artista." });
-        const r = await sparql(`${PREFIX}
-SELECT ?productora WHERE { :${aIRI} :perteneceAProductora ?productora . }`);
-        if (!r.length) return res.json({ respuesta: `No encontré la productora de ${aIRI}.` });
-        return res.json({ respuesta: `${aIRI} pertenece a: ${iri2label(r[0].productora.value)}` });
-      }
+function legacyText(payload) {
+  const lines = [payload.answer];
+  if (payload.results?.length) {
+    payload.results.slice(0, 20).forEach((item, index) => {
+      const facts = item.facts?.length
+        ? ` (${item.facts.map((fact) => `${fact.property}: ${fact.value}`).join("; ")})`
+        : item.summary ? ` - ${item.summary}` : "";
+      lines.push(`${index + 1}. ${item.title}${facts}`);
+    });
+  }
+  return lines.join("\n");
+}
 
-      // ── PREMIOS ──────────────────────────────────────────────
-      case "PREMIOS": {
-        const aIRI = extraerEntidad(consultaOriginal, "artista");
-        const filtro = aIRI ? `?premio :reconoceArtista :${aIRI} .` : "";
-        const r = await sparql(`${PREFIX}
-SELECT ?nombre ?categoria ?obraRelacionada ?artistaRelacionado ?nivel ?fecha
-WHERE {
-  ?premio a :Reconocimiento .
-  ${filtro}
-  OPTIONAL { ?premio :nombre ?nombre . }
-  OPTIONAL { ?premio :categoria ?categoria . }
-  OPTIONAL { ?premio :obraRelacionada ?obraRelacionada . }
-  OPTIONAL { ?premio :artistaRelacionado ?artistaRelacionado . }
-  OPTIONAL { ?premio :nivel ?nivel . }
-  OPTIONAL { ?premio :fecha ?fecha . }
-} ORDER BY DESC(?fecha) LIMIT 15`);
-        if (!r.length) return res.json({ respuesta: "No encontré premios en la ontología." });
-        const lista = r.map((b, i) => {
-          let t = `${i + 1}. ${b.nombre?.value || "Premio"}`;
-          if (b.artistaRelacionado?.value) t += ` → ${b.artistaRelacionado.value}`;
-          if (b.obraRelacionada?.value) t += ` — "${b.obraRelacionada.value}"`;
-          if (b.categoria?.value) t += ` (${b.categoria.value})`;
-          if (b.fecha?.value) t += ` [${b.fecha.value}]`;
-          if (b.nivel?.value) t += ` · ${b.nivel.value}`;
-          return t;
-        }).join("\n");
-        return res.json({ respuesta: `Reconocimientos:\n${lista}` });
-      }
-
-      case "LISTAR_PREMIOS": {
-        const r = await sparql(`${PREFIX}
-SELECT ?nombre ?artistaRelacionado ?categoria ?fecha
-WHERE {
-  ?p a :Reconocimiento .
-  OPTIONAL { ?p :nombre ?nombre . }
-  OPTIONAL { ?p :artistaRelacionado ?artistaRelacionado . }
-  OPTIONAL { ?p :categoria ?categoria . }
-  OPTIONAL { ?p :fecha ?fecha . }
-} ORDER BY DESC(?fecha)`);
-        const lista = r.map((b, i) => {
-          const ar = b.artistaRelacionado?.value || "";
-          const cat = b.categoria?.value || "";
-          return `${i + 1}. ${b.nombre?.value || "?"}${ar ? ` → ${ar}` : ""}${cat ? ` (${cat})` : ""}`;
-        }).join("\n");
-        return res.json({ respuesta: `Todos los premios:\n${lista}` });
-      }
-
-      // ── VESTIMENTA ───────────────────────────────────────────
-      case "VESTIMENTA": {
-        const aIRI = extraerEntidad(consultaOriginal, "artista");
-        const gIRI = extraerEntidad(consultaOriginal, "genero");
-        if (aIRI) {
-          const r = await sparql(`${PREFIX}
-SELECT ?vestimenta WHERE { :${aIRI} :vestimentaPrincipal ?vestimenta . }`);
-          if (r.length) return res.json({ respuesta: `Vestimenta de ${aIRI}: ${r[0].vestimenta.value}` });
-        }
-        if (gIRI) {
-          const r = await sparql(`${PREFIX}
-SELECT ?vestimenta WHERE { :${gIRI} :vestimentaComun ?vestimenta . }`);
-          if (r.length) return res.json({ respuesta: `Vestimenta típica del género ${gIRI}: ${r[0].vestimenta.value}` });
-        }
-        return res.json({ respuesta: "No reconocí el artista o género. Prueba: 'vestimenta de Shakira' o 'vestimenta del jazz'." });
-      }
-
-      // ── TEMPO / AFINACIÓN / DURACIÓN ─────────────────────────
-      case "TEMPO_CANCION": {
-        const cIRI = extraerEntidad(consultaOriginal, "cancion");
-        if (!cIRI) return res.json({ respuesta: "No reconocí la canción." });
-        const r = await sparql(`${PREFIX}
-SELECT ?titulo ?tempo WHERE { :${cIRI} :tempoBPM ?tempo . OPTIONAL { :${cIRI} :titulo ?titulo . } }`);
-        if (!r.length) return res.json({ respuesta: `No encontré el tempo de ${cIRI}.` });
-        const b = r[0];
-        return res.json({ respuesta: `"${b.titulo?.value || cIRI}" tiene un tempo de ${b.tempo.value} BPM.` });
-      }
-      case "AFINACION_CANCION": {
-        const cIRI = extraerEntidad(consultaOriginal, "cancion");
-        if (!cIRI) return res.json({ respuesta: "No reconocí la canción." });
-        const r = await sparql(`${PREFIX}
-SELECT ?titulo ?afinacion WHERE { :${cIRI} :afinacion ?afinacion . OPTIONAL { :${cIRI} :titulo ?titulo . } }`);
-        if (!r.length) return res.json({ respuesta: `No encontré la afinación de ${cIRI}.` });
-        const b = r[0];
-        return res.json({ respuesta: `"${b.titulo?.value || cIRI}" está en afinación ${b.afinacion.value}.` });
-      }
-      case "DURACION": {
-        const cIRI = extraerEntidad(consultaOriginal, "cancion");
-        const eIRI = extraerEntidad(consultaOriginal, "evento");
-        const gIRI = extraerEntidad(consultaOriginal, "gira");
-
-        // Intento 1: cancion por IRI del mapa
-        if (cIRI) {
-          const r = await sparql(`${PREFIX}
-SELECT ?titulo ?duracion WHERE {
-  :${cIRI} a :Cancion ; :duracion ?duracion .
-  OPTIONAL { :${cIRI} :titulo ?titulo . }
-}`);
-          if (r.length) {
-            const b = r[0];
-            return res.json({ respuesta: `"${b.titulo?.value || cIRI}" tiene una duración de ${b.duracion.value} segundos.` });
-          }
-        }
-
-        // Intento 2: evento/gira por IRI del mapa
-        const eventoIRI = eIRI || gIRI;
-        if (eventoIRI) {
-          const r = await sparql(`${PREFIX}
-SELECT ?nombre ?duracion WHERE {
-  :${eventoIRI} :duracion ?duracion .
-  OPTIONAL { :${eventoIRI} :nombre ?nombre . }
-}`);
-          if (r.length) {
-            const b = r[0];
-            return res.json({ respuesta: `${b.nombre?.value || eventoIRI} tiene una duración de ${b.duracion.value} minutos.` });
-          }
-        }
-
-        // Intento 3: buscar por texto libre en nombre del evento
-        const termino = norm(consultaOriginal)
-          .replace(/duracion|cuanto dura|cuanto duro|del?|[?¿]/g, "").trim();
-        const r3 = await sparql(`${PREFIX}
-SELECT ?nombre ?duracion WHERE {
-  { ?e a :Concierto . } UNION { ?e a :Festival . } UNION { ?e a :GiraMusical . }
-  ?e :nombre ?nombre ; :duracion ?duracion .
-  FILTER(CONTAINS(LCASE(STR(?nombre)), "${termino}"))
-} LIMIT 1`);
-        if (r3.length) {
-          const b = r3[0];
-          return res.json({ respuesta: `${b.nombre.value} tiene una duración de ${b.duracion.value} minutos.` });
-        }
-
-        return res.json({ respuesta: `No encontré la duración. Prueba: "duración del Vive Latino" o "duración de Smells Like Teen Spirit".` });
-      }
-
-      // ── LISTAR ARTISTAS / CANCIONES ──────────────────────────
-      case "LISTAR_ARTISTAS": {
-        const r = await sparql(`${PREFIX}
-SELECT ?nombre ?pais WHERE {
-  { ?a a :Artista . } UNION { ?a a :GrupoMusical . }
-  OPTIONAL { ?a :nombre ?nombre . }
-  OPTIONAL { ?a :paisOrigen ?pais . }
-} ORDER BY ?nombre`);
-        const lista = r.map((b, i) => `${i + 1}. ${b.nombre?.value || "?"}${b.pais?.value ? ` (${b.pais.value})` : ""}`).join("\n");
-        return res.json({ respuesta: `Artistas y grupos en la ontología:\n${lista}` });
-      }
-      case "LISTAR_CANCIONES": {
-        const r = await sparql(`${PREFIX}
-SELECT ?titulo ?generoNombre WHERE {
-  ?c a :Cancion .
-  OPTIONAL { ?c :titulo ?titulo . }
-  OPTIONAL { ?c :perteneceAGenero ?g . ?g :nombre ?generoNombre . }
-} ORDER BY ?titulo LIMIT 50`);
-        const lista = r.map((b, i) => `${i + 1}. ${b.titulo?.value || "?"}${b.generoNombre?.value ? ` — ${b.generoNombre.value}` : ""}`).join("\n");
-        return res.json({ respuesta: `Canciones en la ontología:\n${lista}` });
-      }
-
-      // ── BÚSQUEDA GENERAL (fallback) ──────────────────────────
-      default: {
-        const termino = norm(consultaOriginal).replace(/[?¿]/g, "").trim();
-        const r = await sparql(`${PREFIX}
-SELECT DISTINCT ?s ?p ?o WHERE {
-  ?s ?p ?o .
-  FILTER(CONTAINS(LCASE(STR(?s)), "${termino}") || CONTAINS(LCASE(STR(?o)), "${termino}"))
-} LIMIT 20`);
-        if (!r.length) return res.json({
-          respuesta: `No encontré resultados para "${consultaOriginal}".\n\nPuedes preguntar:\n• canciones del género salsa\n• artistas del género grunge\n• concierto con más público\n• artista con más hits\n• origen del Jazz\n• información del Foro Sol\n• eventos en el Teatro Colón\n• artistas en el Vive Latino\n• giras de Soda Stereo\n• premios de Nirvana`
-        });
-        const lista = r.map(b =>
-          `${iri2label(b.s.value)} → ${iri2label(b.p.value)}: ${iri2label(b.o.value)}`
-        ).join("\n");
-        return res.json({ respuesta: `Resultados para "${consultaOriginal}":\n${lista}` });
-      }
-    }
+app.get("/api/status", async (req, res) => {
+  try {
+    const catalog = await loadCatalog(req.query.refresh === "1");
+    res.json({ ok: true, fuseki: FUSEKI_URL, catalog: catalog.stats });
   } catch (error) {
-    console.error("Error:", error.message);
-    res.status(500).json({ respuesta: `Error al consultar la ontología: ${error.message}` });
+    res.status(503).json({ ok: false, fuseki: FUSEKI_URL, error: error.message });
+  }
+});
+
+app.get("/api/search", async (req, res) => {
+  try {
+    const q = req.query.q || req.query.consulta || "";
+    const payload = await semanticSearch(q, { refresh: req.query.refresh === "1" });
+    res.json(payload);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      intent: "error",
+      answer: `Error al consultar Fuseki: ${error.message}`,
+      results: [],
+      entities: []
+    });
+  }
+});
+
+app.get("/api/suggest", async (req, res) => {
+  try {
+    const catalog = await loadCatalog();
+    const q = req.query.q || "";
+    res.json(findEntities(q, catalog).slice(0, 6));
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get("/buscar", async (req, res) => {
+  try {
+    const payload = await semanticSearch(req.query.consulta || req.query.q || "");
+    res.json({ respuesta: legacyText(payload), ...payload });
+  } catch (error) {
+    res.status(500).json({ respuesta: `Error al consultar la ontologia: ${error.message}` });
   }
 });
 
 app.listen(PORT, () => {
-  console.log(`
-═══════════════════════════════════════════
-  BUSCADOR SEMÁNTICO MUSICAL
-  http://localhost:${PORT}
-  Fuseki: ${FUSEKI_URL}
-═══════════════════════════════════════════`);
+  console.log(`Buscador semantico musical: http://localhost:${PORT}`);
+  console.log(`Fuseki endpoint: ${FUSEKI_URL}`);
 });
