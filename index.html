@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscador Semántico Musical</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding-top: 80px;
+        }
+
+        .contenedor {
+            width: 100%;
+            max-width: 900px;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .logo {
+            font-size: 60px;
+            font-weight: bold;
+            margin-bottom: 40px;
+        }
+
+        .logo span:nth-child(1) {
+            color: #4285F4;
+        }
+
+        .logo span:nth-child(2) {
+            color: #EA4335;
+        }
+
+        .logo span:nth-child(3) {
+            color: #FBBC05;
+        }
+
+        .logo span:nth-child(4) {
+            color: #4285F4;
+        }
+
+        .logo span:nth-child(5) {
+            color: #34A853;
+        }
+
+        .logo span:nth-child(6) {
+            color: #EA4335;
+        }
+
+        .barra-busqueda {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            border: 1px solid #dcdcdc;
+            border-radius: 30px;
+            padding: 10px 20px;
+            box-shadow: 0 1px 6px rgba(32, 33, 36, .28);
+        }
+
+        .barra-busqueda:hover {
+            box-shadow: 0 1px 10px rgba(32, 33, 36, .40);
+        }
+
+        input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 18px;
+            padding: 10px;
+        }
+
+        button {
+            background: #4285F4;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #3367d6;
+        }
+
+        button:disabled {
+            background: #a8c4f5;
+            cursor: not-allowed;
+        }
+
+        /* RESULTADO PRINCIPAL */
+        #resultados {
+            margin-top: 40px;
+            text-align: left;
+        }
+
+        .resultado {
+            padding: 24px;
+            border: 1px solid #e0e0e0;
+            background: #fafafa;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .resultado h3 {
+            color: #1a0dab;
+            margin-bottom: 14px;
+            font-size: 17px;
+        }
+
+        /* Texto de respuesta — soporta saltos de línea */
+        .respuesta-texto {
+            color: #3c4043;
+            font-size: 15px;
+            line-height: 1.75;
+            white-space: pre-line;
+            /* respeta \n del servidor */
+        }
+
+        /* Líneas numeradas dentro de la respuesta */
+        .respuesta-texto .linea {
+            display: flex;
+            gap: 10px;
+            padding: 5px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .respuesta-texto .linea:last-child {
+            border-bottom: none;
+        }
+
+        .respuesta-texto .num {
+            color: #4285F4;
+            font-weight: bold;
+            min-width: 22px;
+        }
+
+        /* Estado cargando */
+        .cargando {
+            color: #5f6368;
+            font-style: italic;
+            padding: 20px 0;
+            text-align: center;
+        }
+
+        /* EJEMPLOS */
+        .ejemplos {
+            margin-top: 30px;
+            text-align: left;
+            background: #f8f9fa;
+            padding: 20px 24px;
+            border-radius: 12px;
+        }
+
+        .ejemplos h3 {
+            margin-bottom: 14px;
+            color: #202124;
+            font-size: 15px;
+        }
+
+        .ejemplos ul {
+            padding-left: 20px;
+            columns: 2;
+        }
+
+        .ejemplos li {
+            margin-bottom: 9px;
+            color: #1a0dab;
+            cursor: pointer;
+            font-size: 14px;
+            list-style: disc;
+        }
+
+        .ejemplos li:hover {
+            text-decoration: underline;
+        }
+
+        /* Error */
+        .error-msg {
+            color: #c62828;
+            font-size: 14px;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="contenedor">
+
+        <div class="logo">
+            <span>O</span><span>n</span><span>t</span><span>o</span><span>M</span><span>usic</span>
+        </div>
+
+        <!-- BUSCADOR -->
+        <div class="barra-busqueda">
+            <input type="text" id="valor" placeholder="Ejemplo: canciones del género pop">
+            <button id="btnBuscar" onclick="buscar()">Buscar</button>
+        </div>
+
+        <!-- EJEMPLOS CLICKEABLES -->
+        <div class="ejemplos">
+            <h3>Ejemplos de búsqueda — haz clic para probar</h3>
+            <ul id="listaEjemplos">
+                <li onclick="buscarEjemplo(this)">canciones del género pop</li>
+                <li onclick="buscarEjemplo(this)">canciones del género grunge</li>
+                <li onclick="buscarEjemplo(this)">canciones del género rock latino</li>
+                <li onclick="buscarEjemplo(this)">canciones de Metallica</li>
+                <li onclick="buscarEjemplo(this)">canciones de Nirvana</li>
+                <li onclick="buscarEjemplo(this)">canciones de Soda Stereo</li>
+                <li onclick="buscarEjemplo(this)">álbumes de Bad Bunny</li>
+                <li onclick="buscarEjemplo(this)">álbumes de Taylor Swift</li>
+                <li onclick="buscarEjemplo(this)">de dónde es Shakira</li>
+                <li onclick="buscarEjemplo(this)">concierto con más público</li>
+                <li onclick="buscarEjemplo(this)">quién compuso De Música Ligera</li>
+                <li onclick="buscarEjemplo(this)">vestimenta del género jazz</li>
+                <li onclick="buscarEjemplo(this)">productora con más artistas</li>
+                <li onclick="buscarEjemplo(this)">todos los géneros</li>
+            </ul>
+        </div>
+
+        <!-- RESULTADOS -->
+        <div id="resultados"></div>
+
+    </div>
+
+    <script>
+        const SERVIDOR = "http://localhost:3000";
+
+        // Clic en ejemplo → rellena el input y busca
+        function buscarEjemplo(el) {
+            document.getElementById("valor").value = el.textContent;
+            buscar();
+        }
+
+        async function buscar() {
+            const valor = document.getElementById("valor").value.trim();
+            const div = document.getElementById("resultados");
+            const btn = document.getElementById("btnBuscar");
+
+            div.innerHTML = "";
+
+            if (!valor) {
+                div.innerHTML = `<div class="resultado"><h3>Consulta vacía</h3><p class="respuesta-texto">Escribe algo para buscar.</p></div>`;
+                return;
+            }
+
+            // Estado cargando
+            div.innerHTML = `<p class="cargando">Buscando en la ontología...</p>`;
+            btn.disabled = true;
+
+            const url = `${SERVIDOR}/buscar?consulta=${encodeURIComponent(valor)}`;
+
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                btn.disabled = false;
+
+                // El servidor devuelve { respuesta: "texto con \n" }
+                if (data && data.respuesta !== undefined) {
+                    renderRespuesta(valor, data.respuesta, div);
+                    return;
+                }
+
+                // Compatibilidad: si por algún caso llega array legacy
+                if (Array.isArray(data)) {
+                    if (!data.length) {
+                        div.innerHTML = `<div class="resultado"><h3>Sin resultados</h3><p class="respuesta-texto">No se encontró información para "${valor}".</p></div>`;
+                        return;
+                    }
+                    renderArray(data, div);
+                    return;
+                }
+
+                div.innerHTML = `<div class="resultado"><h3>Respuesta inesperada</h3><p class="respuesta-texto">${JSON.stringify(data)}</p></div>`;
+
+            } catch (err) {
+                btn.disabled = false;
+                console.error(err);
+                div.innerHTML = `
+        <div class="resultado">
+          <h3>Error de conexión</h3>
+          <p class="error-msg">No se pudo conectar con el servidor Node.js.</p>
+          <p class="respuesta-texto" style="margin-top:10px;">
+            • Verifica que Node.js esté ejecutándose (<code>node server.js</code>)<br>
+            • Abre el buscador desde <strong>http://localhost:3000</strong>, no desde el explorador de archivos<br>
+            • Verifica que Fuseki esté activo en el puerto 3030
+          </p>
+        </div>`;
+            }
+        }
+
+        // Renderiza { respuesta: "texto\n1. x\n2. y" } de forma visual
+        function renderRespuesta(consulta, texto, div) {
+            const lineas = texto.split("\n").filter(l => l.trim() !== "");
+
+            // Primera línea = título/descripción
+            const titulo = lineas[0];
+            const resto = lineas.slice(1);
+
+            // Detectar si las líneas son items numerados
+            const esLista = resto.length > 0 && /^\d+\./.test(resto[0]);
+
+            let html = `<div class="resultado"><h3>${escHtml(consulta)}</h3>`;
+
+            if (resto.length === 0) {
+                // Solo una línea → respuesta directa
+                html += `<p class="respuesta-texto">${escHtml(titulo)}</p>`;
+            } else {
+                html += `<p class="respuesta-texto" style="margin-bottom:14px;">${escHtml(titulo)}</p>`;
+
+                if (esLista) {
+                    html += `<div class="respuesta-texto">`;
+                    resto.forEach(l => {
+                        const match = l.match(/^(\d+)\.\s+(.+)$/);
+                        if (match) {
+                            html += `<div class="linea"><span class="num">${match[1]}.</span><span>${escHtml(match[2])}</span></div>`;
+                        } else {
+                            html += `<div class="linea"><span>${escHtml(l)}</span></div>`;
+                        }
+                    });
+                    html += `</div>`;
+                } else {
+                    // Líneas de info (clave: valor)
+                    html += `<div class="respuesta-texto">`;
+                    resto.forEach(l => {
+                        const idx = l.indexOf(":");
+                        if (idx > 0) {
+                            const clave = l.substring(0, idx).trim();
+                            const val = l.substring(idx + 1).trim();
+                            html += `<div class="linea"><span class="num" style="min-width:130px;color:#5f6368;font-weight:normal;">${escHtml(clave)}</span><span>${escHtml(val)}</span></div>`;
+                        } else {
+                            html += `<div class="linea"><span>${escHtml(l)}</span></div>`;
+                        }
+                    });
+                    html += `</div>`;
+                }
+            }
+
+            html += `</div>`;
+            div.innerHTML = html;
+        }
+
+        // Compatibilidad con respuestas array (formato antiguo)
+        function renderArray(data, div) {
+            let html = `<div class="resultado"><h3>Resultados</h3><div class="respuesta-texto">`;
+            data.forEach((item, i) => {
+                const vals = Object.values(item).map(v => {
+                    let s = v.value;
+                    if (s.includes("#")) s = s.split("#")[1];
+                    return s;
+                });
+                html += `<div class="linea"><span class="num">${i + 1}.</span><span>${escHtml(vals.join(" — "))}</span></div>`;
+            });
+            html += `</div></div>`;
+            div.innerHTML = html;
+        }
+
+        function escHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        // Enter para buscar
+        document.getElementById("valor").addEventListener("keypress", e => {
+            if (e.key === "Enter") buscar();
+        });
+    </script>
+
+</body>
+
+</html>
